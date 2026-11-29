@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Урок 12. Створення коміксу засобами AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFDF7; --bg-hero:#FFF6E4; --surface:#FFFFFF;
+  --ink:#20222E; --ink-soft:#555A6E; --ink-faint:#8D91A6; --line:#ECE6D6;
+  --accent:#1E88E5; --accent-ink:#0F5FA8; --accent-soft:#E1F0FE;
+  --violet:#8B5CF6; --violet-soft:#F1EAFE;
+  --warn:#FFB020; --warn-soft:#FFF1D2;
+  --bad:#F2495C; --bad-soft:#FDE3E7;
+  --good:#22B573; --good-soft:#DDF7EC;
+  --teal:#12B3A0; --teal-soft:#DBF7F2;
+  --pink:#EC4899; --pink-soft:#FCE1EF;
+  --orange:#FF7A2F; --orange-soft:#FFE7D4;
+  --radius-s:12px; --radius-m:18px; --radius-l:28px;
+  --shadow:0 2px 0 rgba(20,22,30,.06), 0 10px 26px rgba(20,22,30,.06);
+  --shadow-pop:0 4px 0 rgba(20,22,30,.14);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151D; --bg-hero:#191B26; --surface:#1D2029; --ink:#F1F2FA; --ink-soft:#B7BBD0;
+    --ink-faint:#83879C; --line:#2E3140; --accent-soft:#123457; --violet-soft:#291F52;
+    --warn-soft:#3E2F0C; --bad-soft:#3E1A22; --good-soft:#0F3A2A; --teal-soft:#0E3A36; --pink-soft:#3A1730; --orange-soft:#3A210F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151D; --bg-hero:#191B26; --surface:#1D2029; --ink:#F1F2FA; --ink-soft:#B7BBD0;
+  --ink-faint:#83879C; --line:#2E3140; --accent-soft:#123457; --violet-soft:#291F52;
+  --warn-soft:#3E2F0C; --bad-soft:#3E1A22; --good-soft:#0F3A2A; --teal-soft:#0E3A36; --pink-soft:#3A1730; --orange-soft:#3A210F;
+  color-scheme: dark;
+}
+.block.c-blue{--accent:#1E88E5; --accent-ink:#0F5FA8; --accent-soft:#E1F0FE;}
+.block.c-orange{--accent:#FF7A2F; --accent-ink:#B8500F; --accent-soft:#FFE7D4;}
+.block.c-purple{--accent:#8B5CF6; --accent-ink:#5B34C4; --accent-soft:#F1EAFE;}
+.block.c-teal{--accent:#12B3A0; --accent-ink:#0B8377; --accent-soft:#DBF7F2;}
+.block.c-pink{--accent:#EC4899; --accent-ink:#B22770; --accent-soft:#FCE1EF;}
+.block.c-green{--accent:#22B573; --accent-ink:#167A4E; --accent-soft:#DDF7EC;}
+.block.c-yellow{--accent:#FFB020; --accent-ink:#8A5F0F; --accent-soft:#FFF1D2;}
+.block.c-red{--accent:#F2495C; --accent-ink:#B23A4C; --accent-soft:#FDE3E7;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .block{--accent-ink:color-mix(in srgb,var(--accent) 55%,#fff);}
+}
+:root[data-theme="dark"] .block{--accent-ink:color-mix(in srgb,var(--accent) 55%,#fff);}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; scroll-padding-top:calc(78px + env(safe-area-inset-top,0px));}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:'Manrope',sans-serif; font-size:16px; line-height:1.6; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); -webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Unbounded',sans-serif; margin:0 0 .5em; line-height:1.22; font-weight:700; letter-spacing:-.01em;}
+p{margin:0 0 1em;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px;}
+img,svg{max-width:100%;}
+
+.topnav{position:sticky; top:0; z-index:50; background:rgba(255,253,247,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top,0px);}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .topnav{background:rgba(20,21,29,.88);} }
+:root[data-theme="dark"] .topnav{background:rgba(20,21,29,.88);}
+.topnav-inner{max-width:980px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:14px; overflow-x:auto; scrollbar-width:none;}
+.topnav-inner::-webkit-scrollbar{display:none;}
+.brand{font-family:'Unbounded'; font-weight:700; font-size:14px; white-space:nowrap; color:var(--accent-ink); flex:none;}
+.navlinks{display:flex; gap:4px; flex:none;}
+.navlinks a{white-space:nowrap; text-decoration:none; color:var(--ink-soft); font-weight:600; font-size:12.5px; padding:8px 11px; border-radius:999px; transition:background .15s, color .15s;}
+.navlinks a:hover{background:var(--accent-soft); color:var(--accent-ink);}
+.navlinks a.active{background:var(--ink); color:var(--surface);}
+
+.hero{
+  background:
+    radial-gradient(circle at 6% 15%, rgba(30,136,229,.16) 0, transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(255,122,47,.16) 0, transparent 38%),
+    radial-gradient(circle at 80% 90%, rgba(139,92,246,.16) 0, transparent 42%),
+    radial-gradient(circle at 15% 90%, rgba(236,72,153,.13) 0, transparent 40%),
+    var(--bg-hero);
+  padding:56px 0 44px; border-bottom:1px solid var(--line); position:relative; overflow:hidden;
+}
+.hero-eyebrow{font-family:'JetBrains Mono'; font-size:12.5px; color:var(--accent-ink); background:var(--accent-soft); display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; margin-bottom:20px;}
+.hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.hero h1{font-size:clamp(24px,4vw,38px); max-width:19ch;}
+.hero p.lede{font-size:17px; color:var(--ink-soft); max-width:62ch;}
+.hero-net{position:absolute; right:-40px; top:-30px; width:300px; opacity:.5; pointer-events:none;}
+.chiplist{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px;}
+.chip{background:var(--surface); border:2px solid var(--chip-color,var(--line)); padding:8px 14px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; box-shadow:var(--shadow-pop);}
+.chip .chip-ico{font-size:15px;}
+
+section.block{padding:52px 0; border-bottom:1px solid var(--line);}
+section.block:last-of-type{border-bottom:none;}
+.kicker{font-family:'JetBrains Mono'; font-size:13px; color:var(--accent-ink); font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:12px;}
+.kicker .num{background:var(--accent); color:#fff; width:42px; height:42px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:19px; box-shadow:var(--shadow-pop); transform:rotate(-6deg); flex:none;}
+.kicker .label{background:var(--accent-soft); color:var(--accent-ink); padding:5px 12px; border-radius:999px; letter-spacing:.02em;}
+.block h2{font-size:clamp(21px,2.8vw,28px); max-width:26ch;}
+.block > .wrap > p.intro, .block p.intro{color:var(--ink-soft); max-width:64ch; font-size:16px;}
+.callout{background:var(--accent-soft); border-radius:var(--radius-m); padding:18px 22px; font-size:15.5px; color:var(--accent-ink); margin:22px 0; border:1px solid rgba(15,157,138,.18);}
+.callout.violet{background:var(--violet-soft); color:#463A9E; border-color:rgba(111,92,224,.2);}
+.callout.warn{background:var(--warn-soft); color:#8A5F0F; border-color:rgba(222,154,44,.25);}
+.callout.pink{background:var(--pink-soft); color:#9A2A66; border-color:rgba(236,72,153,.25);}
+.callout.good{background:var(--good-soft); color:#1E7A45; border-color:rgba(47,158,91,.25);}
+.callout.bad{background:var(--bad-soft); color:#B23A4C; border-color:rgba(242,73,92,.25);}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .callout.violet{color:#CFC4FF;}
+  :root:not([data-theme="light"]) .callout.warn{color:#FFD98A;}
+  :root:not([data-theme="light"]) .callout.pink{color:#FFB6DA;}
+  :root:not([data-theme="light"]) .callout.good{color:#8CE6BC;}
+  :root:not([data-theme="light"]) .callout.bad{color:#FFA3AE;}
+}
+:root[data-theme="dark"] .callout.violet{color:#CFC4FF;}
+:root[data-theme="dark"] .callout.warn{color:#FFD98A;}
+:root[data-theme="dark"] .callout.pink{color:#FFB6DA;}
+:root[data-theme="dark"] .callout.good{color:#8CE6BC;}
+:root[data-theme="dark"] .callout.bad{color:#FFA3AE;}
+
+/* MINDMAP */
+.mindmap-wrap{position:relative; margin:30px 0 10px;}
+.mindmap-svg{width:100%; height:auto; display:block;}
+.mm-node{cursor:pointer;}
+.mm-node circle{fill:var(--surface); stroke:var(--mm-color,var(--line)); stroke-width:3; transition:.15s;}
+.mm-node:hover circle, .mm-node.active circle{fill:var(--mm-color,var(--accent)); fill-opacity:.14;}
+.mm-node.active circle{stroke-width:4;}
+.mm-node text{font-family:'Manrope'; font-weight:700; fill:var(--ink); font-size:12.5px;}
+.mm-node .mm-icon{font-size:19px;}
+.mm-hub circle{fill:var(--accent); stroke:none;}
+.mm-hub text{fill:#fff; font-family:'Unbounded'; font-size:11.5px;}
+.mm-line{stroke:var(--line); stroke-width:2.5;}
+.rule-detail{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:26px; box-shadow:var(--shadow); margin-top:8px;}
+.rule-detail-head{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+.rd-badge{font-size:20px; background:var(--rd-color,var(--accent)); color:#fff; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:var(--shadow-pop);}
+.rd-title{font-family:'Unbounded'; font-size:17px;}
+.rd-body{color:var(--ink-soft); font-size:14.5px;}
+.rd-body b{color:var(--ink);}
+.rd-example{border-radius:var(--radius-s); padding:12px 15px; font-size:13.4px; background:var(--accent-soft); color:var(--accent-ink); margin-top:12px; font-family:'JetBrains Mono';}
+
+/* ACCORDION */
+.rule-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:26px;}
+.rule-card{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--rc-color,var(--accent)); border-radius:var(--radius-m); padding:0; box-shadow:var(--shadow); overflow:hidden;}
+.rule-card.wide{grid-column:1/-1;}
+.rule-card button.rc-head{width:100%; text-align:left; background:none; border:none; cursor:pointer; padding:16px 18px; display:flex; gap:13px; align-items:flex-start; font-family:'Manrope'; color:var(--ink);}
+.rc-num{font-size:19px; color:#fff; background:var(--rc-color,var(--accent)); width:36px; height:36px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-pop);}
+.rc-head span.rc-title{font-weight:700; font-size:14.5px; flex:1; padding-top:6px;}
+.rc-head .rc-arrow{color:var(--ink-faint); transition:transform .2s; flex:none; padding-top:6px;}
+.rule-card.open .rc-arrow{transform:rotate(180deg);}
+.rc-body{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+.rc-body-in{padding:0 18px 20px 18px; font-size:14px; color:var(--ink-soft);}
+.rule-card.open .rc-body{max-height:800px;}
+
+/* WHALE CARDS */
+.whale-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:26px 0;}
+.whale{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:20px; box-shadow:var(--shadow);}
+.whale-ico{width:44px; height:44px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:12px; box-shadow:var(--shadow-pop);}
+.whale h4{font-size:15px; margin-bottom:6px;}
+.whale p{font-size:13.6px; color:var(--ink-soft); margin:0;}
+
+/* CHECKER */
+.checker{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:26px; margin-top:24px; box-shadow:var(--shadow);}
+.checker-grid{display:grid; grid-template-columns:1.2fr 1fr; gap:24px;}
+@media(max-width:780px){.checker-grid{grid-template-columns:1fr;}}
+.checker textarea{width:100%; min-height:170px; border-radius:var(--radius-m); border:1.5px solid var(--line); background:var(--bg); padding:16px; font-family:'Manrope'; font-size:14.5px; color:var(--ink); resize:vertical; line-height:1.6;}
+.checker textarea:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.checker label.fl{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin:12px 0 6px;}
+.score-ring-wrap{display:flex; flex-direction:column; align-items:center; gap:6px;}
+.score-ring{position:relative; width:150px; height:150px;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring .ring-bg{fill:none; stroke:var(--line); stroke-width:12;}
+.score-ring .ring-fg{fill:none; stroke:var(--accent); stroke-width:12; stroke-linecap:round; transition:stroke-dasharray .4s ease, stroke .4s ease;}
+.score-ring .ring-num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;}
+.score-ring .ring-num b{font-family:'Unbounded'; font-size:30px; line-height:1;}
+.score-ring .ring-num span{font-size:11px; color:var(--ink-faint); font-weight:700; text-transform:uppercase;}
+.rank-badge{margin-top:8px; font-family:'Unbounded'; font-size:13px; padding:7px 16px; border-radius:999px; color:#fff; background:var(--accent);}
+.cat-list{margin-top:18px; display:flex; flex-direction:column; gap:10px;}
+.cat-item{font-size:12.8px;}
+.cat-item .cat-top{display:flex; justify-content:space-between; margin-bottom:4px; font-weight:700;}
+.cat-bar-bg{height:7px; border-radius:999px; background:var(--line); overflow:hidden;}
+.cat-bar-fg{height:100%; border-radius:999px; transition:width .35s ease;}
+.tips-box{margin-top:16px; background:var(--warn-soft); color:#8A5F0F; border-radius:var(--radius-s); padding:13px 15px; font-size:13px; display:none;}
+.tips-box.show{display:block;}
+.tips-box ul{margin:6px 0 0; padding-left:18px;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .tips-box{color:#FFD98A;} }
+:root[data-theme="dark"] .tips-box{color:#FFD98A;}
+
+/* PROMPT BOX / BUILDER */
+.promptbox{background:var(--ink); color:#EAF7F4; border-radius:var(--radius-m); padding:16px 18px; font-family:'JetBrains Mono'; font-size:12.8px; line-height:1.65; white-space:pre-wrap; margin:14px 0;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .promptbox{background:#0B0C12; border:1px solid var(--line);} }
+:root[data-theme="dark"] .promptbox{background:#0B0C12; border:1px solid var(--line);}
+.promptbox .lab{display:block; font-family:'Manrope'; font-weight:800; color:#9ADCCB; font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+.copy-btn{margin-top:4px; background:var(--accent); color:#fff; border:none; padding:10px 20px; border-radius:999px; font-weight:800; font-size:13px; cursor:pointer; font-family:'Manrope'; box-shadow:var(--shadow-pop);}
+.copy-msg{font-size:12px; color:var(--good); margin-left:10px; opacity:0; transition:.2s;}
+.copy-msg.show{opacity:1;}
+.builder{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:24px; margin-top:16px; box-shadow:var(--shadow);}
+.builder-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px;}
+.builder-field label{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+.builder-field select{width:100%; padding:10px 11px; border-radius:9px; border:1.5px solid var(--line); background:var(--bg); font-family:'Manrope'; font-weight:600; font-size:13px; color:var(--ink);}
+
+/* PLATFORM HEAD */
+.platform-head{display:flex; align-items:center; gap:16px; margin:6px 0 14px; flex-wrap:wrap;}
+.platform-logo{width:54px; height:54px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; color:#fff; box-shadow:var(--shadow-pop); flex:none; background:var(--accent);}
+.platform-link{font-family:'JetBrains Mono'; font-size:12.5px; color:var(--accent-ink); background:var(--accent-soft); padding:5px 12px; border-radius:999px; text-decoration:none;}
+
+/* SIMULATOR */
+.simulator{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:26px; margin-top:26px; box-shadow:var(--shadow); display:grid; grid-template-columns:1fr 1fr; gap:26px;}
+@media(max-width:760px){.simulator{grid-template-columns:1fr;}}
+.sim-controls .ctrl-row{display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px dashed var(--line); gap:10px;}
+.sim-controls .ctrl-row:last-child{border-bottom:none;}
+.ctrl-label{font-size:13.5px; font-weight:700;}
+.ctrl-label small{display:block; font-weight:500; color:var(--ink-faint); font-size:11.5px;}
+.switch{position:relative; width:44px; height:25px; flex:none;}
+.switch input{opacity:0; width:0; height:0;}
+.slider-tog{position:absolute; inset:0; background:var(--line); border-radius:999px; cursor:pointer; transition:.2s;}
+.slider-tog::before{content:""; position:absolute; width:19px; height:19px; left:3px; top:3px; background:var(--surface); border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+input:checked + .slider-tog{background:var(--accent);}
+input:checked + .slider-tog::before{transform:translateX(19px);}
+.switch input:focus-visible + .slider-tog{outline:2px solid var(--accent); outline-offset:2px;}
+.sim-meter-wrap{margin-top:18px;}
+.sim-meter-label{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--ink-faint); margin-bottom:6px;}
+.sim-meter{height:10px; border-radius:999px; background:var(--line); overflow:hidden;}
+.sim-meter-bar{height:100%; width:10%; border-radius:999px; background:linear-gradient(90deg,var(--bad),var(--warn),var(--good)); transition:width .35s;}
+.preview-box{border-radius:var(--radius-m); min-height:220px; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:14px; color:#fff; font-weight:700; transition:background .4s ease; position:relative; overflow:hidden;}
+.preview-box .preview-emoji{font-size:40px; display:block; margin-bottom:10px;}
+.preview-box .preview-text{font-family:'Manrope'; font-weight:600; font-size:13px; max-width:30ch;}
+
+/* CHECKLIST */
+.checklist{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:24px; margin-top:22px; box-shadow:var(--shadow);}
+.cl-progress{height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin-bottom:16px;}
+.cl-progress-bar{height:100%; width:0%; background:var(--accent); transition:width .3s;}
+.cl-item{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14.5px; cursor:pointer;}
+.cl-item:last-child{border-bottom:none;}
+.cl-box{width:20px; height:20px; border-radius:6px; border:1.5px solid var(--ink-faint); flex:none; display:flex; align-items:center; justify-content:center; font-size:12px; color:transparent;}
+.cl-item.checked .cl-box{background:var(--good); border-color:var(--good); color:#fff;}
+.cl-item.checked span.cl-label{color:var(--ink-faint); text-decoration:line-through;}
+.cl-status{margin-top:14px; font-family:'Unbounded'; font-size:13px; color:var(--accent-ink);}
+
+/* QUIZ */
+.quiz-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:28px; margin-top:26px; box-shadow:var(--shadow);}
+.quiz-progress{display:flex; gap:5px; margin-bottom:20px;}
+.quiz-progress span{flex:1; height:5px; border-radius:999px; background:var(--line);}
+.quiz-progress span.done{background:var(--accent);}
+.quiz-q{font-family:'Unbounded'; font-size:16px; margin-bottom:16px; line-height:1.4;}
+.quiz-opts{display:grid; gap:9px;}
+.qz-btn{text-align:left; padding:12px 15px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-size:14px; font-weight:700; color:var(--ink); box-shadow:var(--shadow-pop); transition:.12s; font-family:'Manrope';}
+.qz-btn:hover{border-color:var(--accent); transform:translateY(1px); box-shadow:0 3px 0 rgba(20,22,30,.14);}
+.qz-btn.correct{background:var(--good-soft); border-color:var(--good); color:#1E7A45;}
+.qz-btn.wrong{background:var(--bad-soft); border-color:var(--bad); color:#B23A4C;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .qz-btn.correct{color:#8CE6BC;} :root:not([data-theme="light"]) .qz-btn.wrong{color:#FFA3AE;} }
+:root[data-theme="dark"] .qz-btn.correct{color:#8CE6BC;}
+:root[data-theme="dark"] .qz-btn.wrong{color:#FFA3AE;}
+.qz-explain{margin-top:14px; background:var(--accent-soft); color:var(--accent-ink); padding:13px 15px; border-radius:var(--radius-s); font-size:13.6px; display:none;}
+.qz-explain.show{display:block;}
+.qz-nav{display:flex; justify-content:flex-end; margin-top:18px;}
+.next-btn{background:var(--accent); color:#fff; border:none; padding:11px 22px; border-radius:999px; font-weight:800; font-size:13.6px; cursor:pointer; font-family:'Manrope'; opacity:.4; pointer-events:none; transition:.2s; box-shadow:var(--shadow-pop);}
+.next-btn.ready{opacity:1; pointer-events:all;}
+.quiz-result{text-align:center; padding:20px 0;}
+.quiz-result .score{font-family:'Unbounded'; font-size:50px; color:var(--accent-ink);}
+.restart-btn{margin-top:16px; background:var(--pink); color:#fff; border:none; padding:11px 24px; border-radius:999px; font-weight:800; font-size:13.6px; cursor:pointer; font-family:'Manrope'; box-shadow:var(--shadow-pop);}
+
+/* THINK */
+.think-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:26px;}
+.think-card{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--tc-color,var(--accent)); border-radius:var(--radius-m); padding:18px 20px; box-shadow:var(--shadow); font-size:14.5px; color:var(--ink);}
+.think-card .think-num{font-family:'Unbounded'; font-size:13px; color:var(--tc-color,var(--accent)); margin-bottom:6px; display:block;}
+
+/* GLOSSARY + CHEAT + TABLE */
+.gloss-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:22px;}
+.gloss-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:17px 18px; box-shadow:var(--shadow);}
+.gloss-card h4{font-size:14px; font-family:'JetBrains Mono'; color:var(--accent-ink); margin-bottom:6px;}
+.gloss-card p{font-size:13.3px; color:var(--ink-soft); margin:0;}
+.cheat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:20px;}
+.cheat-item{border-radius:var(--radius-m); padding:16px 10px; text-align:center; font-weight:800; font-size:12.5px; color:#fff; box-shadow:var(--shadow-pop);}
+.table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+table.crit{width:100%; border-collapse:collapse; margin-top:22px; font-size:13.6px; background:var(--surface); border-radius:var(--radius-m); overflow:hidden; box-shadow:var(--shadow);}
+table.crit th{background:var(--accent); color:#fff; text-align:left; padding:11px 14px; font-family:'Unbounded'; font-size:12px; font-weight:600;}
+table.crit td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top;}
+table.crit tr:last-child td{border-bottom:none;}
+
+/* SCENE (ObjectRemover) */
+.scene-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:22px; margin-top:26px; box-shadow:var(--shadow);}
+.scene-svg{width:100%; height:auto; display:block; border-radius:var(--radius-m); background:#CFE8FF;}
+.obj{cursor:pointer; transition:opacity .6s ease, transform .6s ease;}
+.obj .mask{fill:#F2495C; opacity:0; transition:opacity .2s;}
+.obj path.mask{fill:none;}
+.obj.sel .mask{opacity:.55;}
+.obj:hover .mask{opacity:.28;}
+.obj.sel:hover .mask{opacity:.55;}
+.obj.gone{opacity:0; pointer-events:none;}
+.obj text{font-size:46px; text-anchor:middle; dominant-baseline:central;}
+.scene-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px;}
+.btn{border:none; cursor:pointer; padding:11px 20px; border-radius:999px; font-weight:800; font-size:13.4px; font-family:'Manrope'; color:#fff; background:var(--accent); box-shadow:var(--shadow-pop);}
+.btn.alt{background:var(--ink-faint);}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.scene-status{font-size:13.6px; color:var(--ink-soft); font-weight:700; flex:1; min-width:200px;}
+
+/* CHOOSER */
+.chooser{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:26px;}
+@media(max-width:760px){.chooser{grid-template-columns:1fr;}}
+.choose-list{display:grid; gap:9px;}
+.choose-btn{text-align:left; padding:12px 15px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-size:14px; font-weight:700; color:var(--ink); font-family:'Manrope'; box-shadow:var(--shadow-pop);}
+.choose-btn.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+.choose-out{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:24px; box-shadow:var(--shadow); min-height:200px;}
+.choose-out h4{font-size:16px;}
+.tool-tag{display:inline-block; font-family:'JetBrains Mono'; font-size:12px; font-weight:700; padding:4px 11px; border-radius:999px; color:#fff; margin:0 6px 6px 0;}
+
+footer{padding:40px 0 50px; text-align:center;}
+footer p{color:var(--ink-faint); font-size:13px; max-width:54ch; margin:0 auto;}
+footer .heart{color:var(--accent);}
+@media(max-width:640px){
+  .simulator{padding:20px;}
+  table.crit td, table.crit th{padding:9px 10px; font-size:12.5px;}
+}
+
+/* ===== LESSON 10 EXTRAS ===== */
+.photo-frame{background:#fff; padding:10px; border-radius:6px; box-shadow:0 2px 0 rgba(20,22,30,.08), 0 12px 28px rgba(20,22,30,.14);}
+.photo-inner{overflow:hidden; background:#fff; border-radius:2px;}
+.photo-frame.checker .photo-inner{background-color:#fff; background-image:conic-gradient(#D9DBE6 25%, #fff 0 50%, #D9DBE6 0 75%, #fff 0); background-size:20px 20px;}
+.photo-svg{display:block; width:100%; height:auto; transition:filter .55s ease;}
+.photo-cap{margin-top:10px; font-size:12.5px; color:var(--ink-faint); text-align:center; font-weight:700;}
+.lab-btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+.lab-msg{margin-top:14px; background:var(--accent-soft); color:var(--accent-ink); border-radius:var(--radius-s); padding:12px 15px; font-size:13.4px; font-weight:600;}
+.ctrl-label small b{color:var(--accent-ink);}
+.txt-in{width:100%; padding:10px 12px; border-radius:9px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); font-family:'Manrope'; font-size:14px; font-weight:600;}
+.txt-in:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.field-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:14px;}
+.field-grid label{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+.prob-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-bottom:18px;}
+.prob{display:flex; gap:10px; align-items:center; text-align:left; padding:12px 14px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:13.6px; color:var(--ink); box-shadow:var(--shadow-pop); transition:.12s;}
+.prob .pi{font-size:19px;}
+.prob.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+.pipe{display:grid; gap:10px; margin-top:6px;}
+.pipe-step{display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--ps-color,var(--accent)); border-radius:var(--radius-m); padding:14px 16px; box-shadow:var(--shadow);}
+.pipe-num{flex:none; width:34px; height:34px; border-radius:50%; background:var(--ps-color,var(--accent)); color:#fff; font-family:'Unbounded'; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-pop);}
+.pipe-title{font-weight:800; font-size:14.5px; margin-bottom:4px;}
+.pipe-tip{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+.pipe-note{margin-top:14px; font-size:13px; color:var(--ink-soft);}
+.tool-tag.sm{font-size:11.5px; padding:3px 10px;}
+
+
+/* ===== LESSON 11 EXTRAS ===== */
+.pcard-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:18px;}
+.pcard{background:var(--surface); border:1px solid var(--line); border-top:5px solid var(--pc-color,var(--accent)); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow);}
+.pcard h4{font-size:14.5px; margin-bottom:8px;}
+.pcard .promptbox{font-size:12.2px; margin-bottom:8px; white-space:pre-wrap;}
+.pcard .pc-note{font-size:12.6px; color:var(--ink-soft); margin-top:6px;}
+.pcard .copy-btn{padding:7px 15px; font-size:12px;}
+.meter{height:12px; border-radius:999px; background:var(--line); overflow:hidden; margin:6px 0 4px;}
+.meter>i{display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .3s;}
+.meter-lab{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:12px;}
+.ed-wrap{display:grid; grid-template-columns:1.1fr 1fr; gap:22px; align-items:start;}
+@media(max-width:760px){.ed-wrap{grid-template-columns:1fr;}}
+.ed-btns{display:grid; gap:9px;}
+.ed-btn{text-align:left; padding:11px 14px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:13.4px; color:var(--ink); box-shadow:var(--shadow-pop); transition:.12s;}
+.ed-btn.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+.ed-btn.bad{border-style:dashed;}
+.ed-svg{display:block; width:100%; height:auto; transition:filter .5s ease;}
+.seg{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+.seg button{padding:9px 16px; border-radius:999px; border:2px solid var(--line); background:var(--surface); font-family:'Manrope'; font-weight:800; font-size:13px; color:var(--ink); cursor:pointer;}
+.seg button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.json-det{display:grid; gap:14px; margin-top:16px;}
+.jd-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow);}
+.jd-card .promptbox{margin-bottom:10px; white-space:pre-wrap;}
+.jd-opts{display:grid; gap:8px;}
+.jd-opts button{text-align:left; padding:10px 13px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--bg); cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:13.4px; color:var(--ink);}
+.jd-opts button.correct{border-color:var(--good); background:var(--good-soft); color:var(--ink);}
+.jd-opts button.wrong{border-color:var(--bad); background:var(--bad-soft); color:var(--ink);}
+.jd-msg{font-size:13px; margin-top:8px; color:var(--ink-soft); display:none;}
+.jd-msg.show{display:block;}
+.syn-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:18px 0;}
+.syn{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px; box-shadow:var(--shadow);}
+.syn code{display:inline-block; font-family:'JetBrains Mono'; font-size:15px; font-weight:700; background:var(--accent-soft); color:var(--accent-ink); padding:2px 10px; border-radius:8px; margin-bottom:6px;}
+.syn p{margin:0; font-size:13px; color:var(--ink-soft);}
+.tool-tag.sm{font-size:11.5px; padding:3px 10px;}
+
+
+.simulator.ed{display:block;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .block{--accent-soft:color-mix(in srgb,var(--accent) 20%,var(--surface));}
+}
+:root[data-theme="dark"] .block{--accent-soft:color-mix(in srgb,var(--accent) 20%,var(--surface));}
+/* ===== Урок 12: нові компоненти ===== */
+.shot-wrap{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:start; margin-top:18px;}
+@media (max-width:760px){ .shot-wrap{grid-template-columns:1fr;} }
+.shot-frame{background:#fff; border:4px solid #20222E; border-radius:6px; box-shadow:6px 6px 0 rgba(32,34,46,.9); overflow:hidden;}
+.shot-frame svg{display:block; width:100%; height:auto;}
+.shot-info{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow);}
+.shot-info h4{font-size:15px; margin-bottom:6px; color:var(--accent-ink);}
+.shot-info p{font-size:14px; color:var(--ink-soft); margin:0 0 8px;}
+.lay-wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; margin-top:18px;}
+@media (max-width:760px){ .lay-wrap{grid-template-columns:1fr;} }
+.lay-stage{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:12px; box-shadow:var(--shadow);}
+.lay-stage svg{display:block; width:100%; height:auto;}
+.lay-paper{fill:#fff; stroke:#C9CCD9; stroke-width:1.5;}
+.lay-panel{fill:var(--accent-soft); stroke:var(--accent); stroke-width:2;}
+.lay-num{font-family:'Unbounded',sans-serif; font-size:15px; font-weight:700; fill:var(--accent-ink);}
+:root[data-theme="dark"] .lay-paper{fill:#262A38; stroke:#3A3F52;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .lay-paper{fill:#262A38; stroke:#3A3F52;} }
+.order-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:14px 0;}
+@media (max-width:640px){ .order-row{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.ord-card{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 10px; text-align:center; font-size:13.5px; font-weight:700; cursor:pointer; color:var(--ink); font-family:'Manrope'; transition:transform .12s, border-color .12s;}
+.ord-card:hover{transform:translateY(-2px); border-color:var(--accent);}
+.ord-card .em{display:block; font-size:34px; margin-bottom:4px;}
+.ord-card.used{opacity:.35; pointer-events:none;}
+.ord-slot{min-height:92px; border:2px dashed var(--accent); border-radius:var(--radius-m); background:var(--accent-soft); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; color:var(--accent-ink); padding:8px; text-align:center;}
+.ord-slot .n{font-family:'Unbounded'; font-size:16px; margin-bottom:2px;}
+.ord-slot.ok{border-style:solid; border-color:var(--good); background:var(--good-soft); color:#1E7A45;}
+.ord-slot.no{border-style:solid; border-color:var(--bad); background:var(--bad-soft); color:#B23A4C;}
+.sb-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow); margin-top:14px;}
+.tri{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:22px 0;}
+.tri-card{border-radius:var(--radius-m); padding:16px 18px; border:2px solid var(--tri,var(--accent)); background:var(--surface); box-shadow:var(--shadow);}
+.tri-card .tri-n{display:inline-block; font-family:'Unbounded'; font-size:12px; color:#fff; background:var(--tri,var(--accent)); border-radius:999px; padding:3px 12px; margin-bottom:8px;}
+.tri-card h4{font-size:15px; margin-bottom:6px;}
+.tri-card p{font-size:13.5px; color:var(--ink-soft); margin:0;}
+.vs{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:18px 0;}
+.vs .promptbox{white-space:pre-wrap; margin:0;}
+.vs-tag{display:inline-block; font-size:12px; font-weight:800; padding:3px 12px; border-radius:999px; margin-bottom:8px; color:#fff;}
+.type-ico{font-size:28px;}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">🎬 Цифрова лабораторія AI</div>
+    <div class="navlinks" id="navlinks">
+      <a href="#bezpeka">Безпека</a>
+      <a href="#zakony">Закони коміксу</a>
+      <a href="#scena">Промпт сцени</a>
+      <a href="#algorytm">Алгоритм</a>
+      <a href="#montazh">Монтаж</a>
+      <a href="#tvorcha">Твій комікс</a>
+      <a href="#quiz">Перевір себе</a>
+      <a href="#dovidnyk">Довідник</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <svg class="hero-net" viewBox="0 0 300 260" fill="none" aria-hidden="true">
+    <g stroke="#FF7A2F" stroke-width="3" opacity=".6">
+      <rect x="30" y="30" width="110" height="80" rx="4"/><rect x="150" y="30" width="110" height="80" rx="4"/>
+      <rect x="30" y="120" width="70" height="100" rx="4"/><rect x="110" y="120" width="150" height="100" rx="4"/>
+    </g>
+    <circle cx="85" cy="70" r="12" fill="#EC4899"/><circle cx="205" cy="70" r="12" fill="#1E88E5"/><circle cx="185" cy="170" r="14" fill="#22B573"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-eyebrow"><span class="dot"></span>Курс «Цифрова лабораторія AI» · Урок 12</div>
+    <h1>Створення коміксу засобами AI</h1>
+    <p class="lede">Сьогодні ти станеш автором і режисером власного коміксу: вивчиш закони коміксу, навчишся описувати кожну сцену для ШІ, придумаєш сюжет і згенеруєш усі кадри, щоб на наступному кроці змонтувати їх у Canva.</p>
+    <div class="chiplist">
+      <div class="chip" style="--chip-color:#FF7A2F;"><span class="chip-ico">📐</span> Закони коміксу</div>
+      <div class="chip" style="--chip-color:#12B3A0;"><span class="chip-ico">🎬</span> Промпт сцени</div>
+      <div class="chip" style="--chip-color:#8B5CF6;"><span class="chip-ico">🧭</span> Алгоритм</div>
+      <div class="chip" style="--chip-color:#1E88E5;"><span class="chip-ico">🧩</span> Монтаж у Canva</div>
+      <div class="chip" style="--chip-color:#EC4899;"><span class="chip-ico">🦸</span> Твій комікс</div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= BEZPEKA ================= -->
+<section class="block c-red" id="bezpeka">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🛡️</span><span class="label">СПОЧАТКУ БЕЗПЕКА</span></div>
+    <h2>Правила автора коміксу</h2>
+    <p class="intro">Ти працюватимеш з тими самими помічниками, що й на попередньому уроці, і ще з Canva. Правила майже ті самі, але є нові: про сюжет і про текст.</p>
+    <div class="callout bad">👨‍👩‍👧 <b>Акаунти.</b> ChatGPT і Gemini працюють через акаунт дорослого (умови: ChatGPT — від 13 років, до 18 — з дозволу батьків; Gemini для дітей до 13 — через Family Link; за відомими умовами, їх варто перевірити разом із дорослим). У Canva, за відомими умовами, потрібно мати 13 років, а молодші діти можуть працювати лише в навчальній версії Canva for Education за запрошенням учителя.</div>
+    <div class="checklist">
+      <div class="cl-progress"><div class="cl-progress-bar" id="safeBar"></div></div>
+      <div id="safeList"></div>
+      <div class="cl-status" id="safeStatus">Прочитай усі правила — і отримаєш значок «Безпечний автор» 🏅</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ZAKONY ================= -->
+<section class="block c-orange" id="zakony">
+  <div class="wrap">
+    <div class="kicker"><span class="num">📐</span><span class="label">ТЕМА 1</span></div>
+    <h2>Комікс: що це і за якими законами він «працює»</h2>
+    <p class="intro"><b>Комікс</b> — це історія, розказана послідовністю малюнків-кадрів, часто з короткими написами. Читач сам «дописує» те, що відбувається між кадрами. Тому комікс має свої закони: якщо їх знати, навіть проста історія читається легко й цікаво.</p>
+
+    <h3 style="font-size:18px; margin-top:26px;">🗂️ Шість типів коміксів</h3>
+    <div class="whale-grid" id="typesGrid"></div>
+
+    <h3 style="font-size:18px; margin-top:30px;">🧠 Вісім законів коміксу</h3>
+    <p class="intro">Натисни на кульку — побачиш закон і приклад, як його використати з ШІ.</p>
+    <div class="mindmap-wrap">
+      <svg class="mindmap-svg" viewBox="0 0 800 560" aria-label="Закони коміксу">
+        <g id="lawLines"></g>
+        <g class="mm-node mm-hub" transform="translate(400,280)"><circle r="58"/><text text-anchor="middle" dy="-4">ЗАКОНИ</text><text text-anchor="middle" dy="14">КОМІКСУ</text></g>
+        <g id="lawNodes"></g>
+      </svg>
+    </div>
+    <div class="rule-detail" id="lawDetail"></div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🎥 Лабораторія планів: наблизь кадр</h3>
+    <p class="intro">Один і той самий герой у різних кадрах «каже» різне. Обери план — і дізнаєшся, коли його використовувати й що написати в промпті.</p>
+    <div class="seg" id="shotTabs"></div>
+    <div class="shot-wrap">
+      <div class="shot-frame">
+        <svg id="shotSvg" viewBox="0 0 400 260" role="img" aria-label="Герой у різних планах кадру">
+          <rect x="0" y="0" width="400" height="172" fill="#9AD7FF"/>
+          <circle cx="352" cy="40" r="20" fill="#FFD84D"/>
+          <ellipse cx="80" cy="45" rx="34" ry="12" fill="#fff"/><ellipse cx="104" cy="36" rx="22" ry="12" fill="#fff"/>
+          <rect x="0" y="172" width="400" height="88" fill="#6CCB6C"/>
+          <rect x="36" y="110" width="90" height="62" fill="#F4C27A"/><polygon points="28,112 81,68 134,112" fill="#C0504D"/><rect x="70" y="134" width="22" height="38" fill="#8A5A2B"/>
+          <rect x="322" y="120" width="12" height="52" fill="#8A5A2B"/><circle cx="328" cy="104" r="30" fill="#2E9E4F"/>
+          <rect x="188" y="196" width="10" height="32" fill="#3B3F5C"/><rect x="204" y="196" width="10" height="32" fill="#3B3F5C"/>
+          <rect x="178" y="140" width="46" height="62" rx="10" fill="#EC4899"/>
+          <path d="M224 152 L248 170" stroke="#FFD9B0" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="250" cy="171" r="6.5" fill="#FFD9B0"/>
+          <g transform="rotate(-20 262 168)"><rect x="252" y="164" width="22" height="4" rx="2" fill="#FFC21A"/><circle cx="276" cy="166" r="5" fill="none" stroke="#FFC21A" stroke-width="3"/></g>
+          <path d="M178 152 L158 172" stroke="#FFD9B0" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="201" cy="116" r="27" fill="#FFD9B0"/>
+          <path d="M174 112 Q178 84 201 86 Q226 84 228 112 Q214 98 201 100 Q186 98 174 112Z" fill="#6B3E1F"/>
+          <circle cx="192" cy="116" r="3.2" fill="#20222E"/><circle cx="210" cy="116" r="3.2" fill="#20222E"/>
+          <path d="M193 127 Q201 134 209 127" stroke="#B3402F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="shot-info" id="shotInfo"></div>
+    </div>
+    <div class="callout violet">💡 <b>Правило чергування:</b> не роби всі кадри в одному плані. Загальний показує, де ми; середній — що відбувається; крупний — що відчуває герой; деталь — що важливо помітити.</div>
+  </div>
+</section>
+
+<!-- ================= SCENA ================= -->
+<section class="block c-teal" id="scena">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🎬</span><span class="label">ТЕМА 2</span></div>
+    <h2>Промпт для однієї сцени коміксу</h2>
+    <p class="intro">Окрема картинка й сцена коміксу — не те саме. Сцена мусить <b>пасувати до сусідніх</b>: герої, стиль і формат мають бути однаковими. Тому промпт сцени складається з трьох частин.</p>
+    <div class="tri">
+      <div class="tri-card" style="--tri:#8B5CF6;"><span class="tri-n">ЧАСТИНА 1 · ШАПКА</span><h4>Стиль + герої</h4><p>Однакова в усіх сценах. Копіюй її без змін: стиль коміксу, паспорти героїв, головні кольори.</p></div>
+      <div class="tri-card" style="--tri:#12B3A0;"><span class="tri-n">ЧАСТИНА 2 · СЦЕНА</span><h4>Що в кадрі</h4><p>Змінюється щоразу: подія, місце, план кадру, ракурс, емоція, світло.</p></div>
+      <div class="tri-card" style="--tri:#FF7A2F;"><span class="tri-n">ЧАСТИНА 3 · ТЕХНІКА</span><h4>Формат і порожні місця</h4><p>Однаковий формат, місце під бабл і вказівка «без тексту на картинці».</p></div>
+    </div>
+
+    <h3 style="font-size:18px;">⚖️ Слабкий і сильний промпт сцени</h3>
+    <div class="vs">
+      <div><span class="vs-tag" style="background:#F2495C;">Слабкий</span><div class="promptbox"><span class="lab">Промпт</span>Намалюй, як дівчинка і кіт знаходять скарб.</div><p style="font-size:13.5px; color:var(--ink-soft); margin-top:8px;">Невідомо, який стиль, який вигляд героїв, який план. У кожній сцені вони будуть різними.</p></div>
+      <div><span class="vs-tag" style="background:#22B573;">Сильний</span><div class="promptbox"><span class="lab">Промпт</span>Стиль: комікс із чіткими контурами, яскраві кольори. Герої: Зоряна — дівчинка в сріблястому скафандрі, фіолетові акценти; кіт Мур — сірий із білими лапками. Сцена: на пляжі Зоряна й Мур відкопують скриню. План: середній, ракурс з рівня очей. Емоція: радісний подив. Формат 4:3. Зверху залиши порожнє місце під бабл. Без тексту й літер на картинці.</div><p style="font-size:13.5px; color:var(--ink-soft); margin-top:8px;">Усе вказано, тож сцена впишеться в серію й залишить місце для тексту.</p></div>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:28px;">🔑 Особливості промпту сцени</h3>
+    <div class="whale-grid" id="sceneFeat"></div>
+
+    <h3 style="font-size:18px; margin-top:30px;">🛠️ Конструктор промпту сцени</h3>
+    <p class="intro">Обери стиль помічника: ChatGPT любить список, Gemini — опис-історію. Заповни поля, скопіюй промпт і вставляй у чат.</p>
+    <div class="builder">
+      <div class="seg" id="scTabs"></div>
+      <div class="builder-grid" id="scGrid"></div>
+      <div class="meter"><i id="scMeter"></i></div>
+      <div class="meter-lab" id="scLab"></div>
+      <div class="promptbox" id="scOut"></div>
+      <button class="copy-btn" id="scCopy">📋 Скопіювати промпт сцени</button><span class="copy-msg" id="scMsg">Скопійовано!</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALGORYTM ================= -->
+<section class="block c-purple" id="algorytm">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🧭</span><span class="label">ТЕМА 3</span></div>
+    <h2>Практичний алгоритм: створюємо комікс від ідеї до сцен</h2>
+    <p class="intro">Ідея — <b>твоя</b>. ШІ допомагає розвинути її в сюжет і намалювати кадри, але автор — ти. Іди за кроками й не пропускай жоден.</p>
+    <div class="rule-grid" id="algSteps"></div>
+
+    <h3 style="margin-top:34px; font-size:18px;">💡 Крок 1–2: попроси ШІ допомогти із сюжетом</h3>
+    <p class="intro">Заповни свою ідею — і отримаєш промпт, який просить ШІ розкласти її на сцени. Свою ідею формулюй сам(а): навіть кілька слів.</p>
+    <div class="builder">
+      <div class="builder-grid" id="stGrid"></div>
+      <div class="promptbox" id="stOut"></div>
+      <button class="copy-btn" id="stCopy">📋 Скопіювати промпт сюжету</button><span class="copy-msg" id="stMsg">Скопійовано!</span>
+    </div>
+    <div class="callout warn">✋ <b>Не приймай сюжет «як є».</b> Прочитай, що запропонував ШІ. Зміни те, що не подобається, додай свою дрібницю або несподіваний поворот. Це буде твій авторський внесок.</div>
+
+    <h3 style="margin-top:34px; font-size:18px;">🧩 Крок 3–5: розкадрування та промпти для кожної сцени</h3>
+    <p class="intro">Розкажи про кожну сцену коротко. Спільна шапка (стиль і герої) додасться автоматично до всіх промптів.</p>
+    <div class="builder">
+      <div class="builder-grid" id="sbHead"></div>
+      <div class="seg" id="sbTabs"></div>
+      <div class="sb-card" id="sbCard"></div>
+      <div class="meter"><i id="sbMeter"></i></div>
+      <div class="meter-lab" id="sbLab"></div>
+      <div class="promptbox" id="sbOut"></div>
+      <button class="copy-btn" id="sbCopy">📋 Скопіювати цю сцену</button>
+      <button class="copy-btn" id="sbCopyAll" style="background:var(--teal);">📋 Скопіювати всі сцени</button><span class="copy-msg" id="sbMsg">Скопійовано!</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MONTAZH ================= -->
+<section class="block c-blue" id="montazh">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🧩</span><span class="label">ТЕМА 4</span></div>
+    <h2>Монтаж згенерованих сцен і розгортань у Canva</h2>
+    <p class="intro"><b>Монтаж</b> — це збирання окремих картинок у сторінки. <b>Розгортання</b> — це дві сусідні сторінки, які читач бачить одночасно. ШІ малює кадри, а склеюєш їх ти: у Canva. Тут же додаються бабли й текст.</p>
+
+    <h3 style="font-size:18px; margin-top:22px;">📑 Обери макет сторінки чи розгортання</h3>
+    <div class="seg" id="layTabs"></div>
+    <div class="lay-wrap">
+      <div class="lay-stage"><svg id="laySvg" viewBox="0 0 320 260" role="img" aria-label="Макет сторінки коміксу"></svg></div>
+      <div class="shot-info" id="layInfo"></div>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🎯 Гра «Правильний порядок кадрів»</h3>
+    <p class="intro">Читач іде зліва направо й зверху вниз. Розстав чотири кадри історії про робота-садівника в правильному порядку: натискай картки по черзі.</p>
+    <div class="order-row" id="ordCards"></div>
+    <div class="order-row" id="ordSlots"></div>
+    <div class="lab-btns"><button class="copy-btn" id="ordCheck">✔ Перевірити</button> <button class="copy-btn" id="ordReset" style="background:var(--ink-soft);">↺ Спочатку</button></div>
+    <div class="lab-msg" id="ordMsg" style="margin-top:10px;">Склади історію: початок → дія → зміна → результат.</div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🛠️ Покроково в Canva</h3>
+    <div class="callout warn">📌 Назви кнопок у Canva можуть змінюватися. Якщо потрібної немає, шукай схожу або скористайся пошуком усередині Canva. Працюй в акаунті дорослого або в навчальній версії.</div>
+    <div class="rule-grid" id="canvaSteps"></div>
+
+    <h3 style="font-size:18px; margin-top:34px;">✅ Перевірка зібраної сторінки</h3>
+    <div class="checklist">
+      <div class="cl-progress"><div class="cl-progress-bar" id="monBar"></div></div>
+      <div id="monList"></div>
+      <div class="cl-status" id="monStatus"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TVORCHA ================= -->
+<section class="block c-pink" id="tvorcha">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🦸</span><span class="label">ТЕМА 5 · САМОСТІЙНА РОБОТА</span></div>
+    <h2>Створи власний комікс: усі сцени, готові до Canva</h2>
+    <p class="intro">Твоє завдання на цей урок: <b>згенерувати всі зображення сюжету</b> (6–8 сцен) за власною ідеєю й підготувати їх до монтажу в Canva. Герої — трьох ти вигадав(ла) на минулому уроці, або створи нових.</p>
+    <div class="tri">
+      <div class="tri-card" style="--tri:#EC4899;"><span class="tri-n">РЕЗУЛЬТАТ</span><h4>6–8 файлів-сцен</h4><p>Один файл — одна сцена, у порядку сюжету: 01, 02, 03…</p></div>
+      <div class="tri-card" style="--tri:#1E88E5;"><span class="tri-n">ЄДИНІ ПРАВИЛА</span><h4>Один стиль і формат</h4><p>Однакові герої, кольори й співвідношення сторін у всіх сценах.</p></div>
+      <div class="tri-card" style="--tri:#22B573;"><span class="tri-n">ГОТОВО ДО CANVA</span><h4>Без тексту на картинці</h4><p>Місце під бабли залишено, а тексти додаємо вже в Canva.</p></div>
+    </div>
+
+    <h3 style="font-size:18px;">📋 Твій маршрут</h3>
+    <div class="checklist">
+      <div class="cl-progress"><div class="cl-progress-bar" id="mkBar"></div></div>
+      <div id="mkList"></div>
+      <div class="cl-status" id="mkStatus"></div>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:32px;">📦 Технічна готовність до Canva</h3>
+    <div class="checklist">
+      <div class="cl-progress"><div class="cl-progress-bar" id="tcBar"></div></div>
+      <div id="tcList"></div>
+      <div class="cl-status" id="tcStatus"></div>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:32px;">🆘 Якщо щось не виходить</h3>
+    <div class="rule-grid" id="helpGrid"></div>
+
+    <h3 style="font-size:18px; margin-top:32px;">🏆 Самооцінювання</h3>
+    <p class="intro">Постав собі від 0 до 2 балів за кожен пункт.</p>
+    <div class="table-scroll"><table class="crit">
+      <tr><th>Критерій</th><th>0</th><th>1</th><th>2</th></tr>
+      <tr><td>Власна ідея й зрозумілий сюжет із початком, кульмінацією та фіналом</td><td>ідея чужа</td><td>є, але плутана</td><td>чітка й авторська</td></tr>
+      <tr><td>Герої однакові у всіх сценах</td><td>різні</td><td>майже однакові</td><td>однакові</td></tr>
+      <tr><td>Різні плани й ракурси</td><td>усі однакові</td><td>2 види</td><td>3 і більше</td></tr>
+      <tr><td>Місце під бабли й відсутність тексту на картинках</td><td>є напис ШІ</td><td>частково</td><td>усе чисто</td></tr>
+      <tr><td>Файли готові до Canva (порядок, формат, підпис «створено ШІ»)</td><td>ні</td><td>частково</td><td>так</td></tr>
+      <tr><td>Разом</td><td colspan="3">10 балів</td></tr>
+    </table></div>
+    <div class="callout pink">🎤 <b>Мінівиставка:</b> наприкінці уроку розкажи класові за одну хвилину, про що твій комікс і яка сцена вийшла найкраще.</div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="block c-purple" id="quiz">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🏆</span><span class="label">ПЕРЕВІР СЕБЕ</span></div>
+    <h2>Контрольні питання</h2>
+    <p class="intro">Вісім запитань за матеріалом уроку. Обери відповідь — і одразу дізнаєшся, чи правильно.</p>
+    <div class="quiz-card">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOVIDNYK ================= -->
+<section class="block c-yellow" id="dovidnyk">
+  <div class="wrap">
+    <div class="kicker"><span class="num">📚</span><span class="label">ДОВІДНИК</span></div>
+    <h2>Довідкові матеріали</h2>
+    <h3 style="font-size:18px;">Глосарій</h3>
+    <div class="gloss-grid" id="glossGrid"></div>
+    <h3 style="margin-top:36px; font-size:18px;">Шпаргалка: промпт сцени</h3>
+    <div class="cheat-grid" id="cheatGrid"></div>
+    <h3 style="margin-top:36px; font-size:18px;">Скільки сцен і яка історія</h3>
+    <div class="table-scroll"><table class="crit">
+      <tr><th>Сцена</th><th>Роль у сюжеті</th><th>Підказка для кадру</th></tr>
+      <tr><td>1</td><td>Зав'язка: хто, де, що хоче</td><td>Загальний план: показати місце й героїв</td></tr>
+      <tr><td>2</td><td>З'являється завдання чи проблема</td><td>Середній план</td></tr>
+      <tr><td>3</td><td>Перша спроба розв'язати</td><td>Середній або з руху</td></tr>
+      <tr><td>4</td><td>Ускладнення: щось іде не так</td><td>Крупний план емоцій</td></tr>
+      <tr><td>5</td><td>Кульмінація: найважливіша мить</td><td>Великий кадр, незвичний ракурс</td></tr>
+      <tr><td>6</td><td>Розв'язка, фінал або жарт</td><td>Загальний план і спокійний настрій</td></tr>
+    </table></div>
+    <p style="font-size:12.5px; color:var(--ink-faint); margin-top:12px;">У восьми сценах додай ще одну спробу й один несподіваний поворот між кульмінацією та фіналом.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Курс «Цифрова лабораторія AI» · STEAM-HUB · Урок 12 <span class="heart">🎬</span><br>Ідея — твоя, кадри — спільні з ШІ, а автор — ти.</p>
+</footer>
+
+<script>
+/* ---------- NAV ---------- */
+const sectionIds = ["bezpeka","zakony","scena","algorytm","montazh","tvorcha","quiz","dovidnyk"];
+const sections = sectionIds.map(id=>document.getElementById(id));
+const navA = document.querySelectorAll(".navlinks a");
+function onScroll(){
+  let cur = sections[0].id;
+  for(const s of sections){ if(window.scrollY + 100 >= s.offsetTop) cur = s.id; }
+  navA.forEach(a=>{
+    const on = a.getAttribute("href")==="#"+cur;
+    a.classList.toggle("active", on);
+    if(on){ const box=a.parentElement.parentElement; const r=a.getBoundingClientRect(), b=box.getBoundingClientRect(); if(r.left<b.left||r.right>b.right){ box.scrollTo({left: box.scrollLeft + (r.left-b.left) - 20, behavior:"smooth"}); } }
+  });
+}
+window.addEventListener("scroll", onScroll); onScroll();
+
+const rainbow = ["#1E88E5","#FF7A2F","#8B5CF6","#12B3A0","#EC4899","#22B573","#FFB020","#F2495C"];
+
+/* ---------- MINDMAP ---------- */
+function buildMindmap(items, linesId, nodesId, detailId){
+  const mmLines = document.getElementById(linesId);
+  const mmNodes = document.getElementById(nodesId);
+  const cx=400, cy=280, R=210, n = items.length;
+  items.forEach((r,i)=>{
+    const angle = (-90 + i*(360/n)) * Math.PI/180;
+    const x = cx + R*Math.cos(angle), y = cy + R*Math.sin(angle);
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",cx); line.setAttribute("y1",cy); line.setAttribute("x2",x); line.setAttribute("y2",y);
+    line.setAttribute("class","mm-line"); mmLines.appendChild(line);
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","mm-node"); g.setAttribute("transform",`translate(${x},${y})`); g.dataset.idx=i;
+    g.setAttribute("tabindex","0"); g.setAttribute("role","button"); g.setAttribute("aria-label", r.title);
+    g.style.setProperty("--mm-color", rainbow[i%rainbow.length]);
+    const shortTitle = r.title.length>14? r.title.slice(0,13)+"…": r.title;
+    g.innerHTML = `<circle r="46"/><text class="mm-icon" text-anchor="middle" dy="-14">${r.icon}</text><text text-anchor="middle" dy="10">${shortTitle}</text>`;
+    const pick = ()=>selectMindNode(items, i, nodesId, detailId, true);
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); }});
+    mmNodes.appendChild(g);
+  });
+}
+function selectMindNode(items, i, nodesId, detailId, scroll){
+  document.querySelectorAll(`#${nodesId} .mm-node`).forEach(n=>n.classList.remove("active"));
+  const g = document.querySelector(`#${nodesId} [data-idx="${i}"]`); if(g) g.classList.add("active");
+  const r = items[i];
+  const rd = document.getElementById(detailId);
+  rd.style.setProperty("--rd-color", rainbow[i%rainbow.length]);
+  rd.innerHTML = `
+    <div class="rule-detail-head"><div class="rd-badge">${r.icon}</div><div class="rd-title">${r.title}</div></div>
+    <div class="rd-body">${r.body}</div>
+    ${r.example? `<div class="rd-example">💡 ${r.example}</div>` : ""}`;
+  if(scroll) rd.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+/* ---------- ACCORDION ---------- */
+function buildStepAccordion(items, gridId){
+  const grid = document.getElementById(gridId);
+  items.forEach((s,i)=>{
+    const card = document.createElement("div"); card.className="rule-card wide";
+    card.style.setProperty("--rc-color", rainbow[i%rainbow.length]);
+    card.innerHTML = `<button class="rc-head" aria-expanded="false"><span class="rc-num">${s.icon}</span><span class="rc-title">${s.title}</span><span class="rc-arrow">▾</span></button>
+    <div class="rc-body"><div class="rc-body-in">${s.body}</div></div>`;
+    const btn = card.querySelector(".rc-head");
+    btn.addEventListener("click", ()=>{ const o = card.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
+    grid.appendChild(card);
+  });
+}
+function buildWhaleGrid(items, gridId){
+  const grid = document.getElementById(gridId);
+  items.forEach((it,i)=>{
+    const c = document.createElement("div"); c.className="whale";
+    c.innerHTML = `<div class="whale-ico" style="background:${rainbow[i%rainbow.length]};">${it.icon}</div><h4>${it.title}</h4><p>${it.body}</p>`;
+    grid.appendChild(c);
+  });
+}
+/* ---------- SAFETY CHECKLIST ---------- */
+function buildChecklist(items, listId, barId, statusId, statusFn){
+  const list = document.getElementById(listId), bar = document.getElementById(barId), status = document.getElementById(statusId);
+  function upd(){
+    const total = list.children.length, n = list.querySelectorAll(".cl-item.checked").length;
+    bar.style.width = (n/total*100)+"%";
+    status.textContent = statusFn(n, total);
+  }
+  items.forEach(label=>{
+    const row = document.createElement("div"); row.className="cl-item"; row.tabIndex=0; row.setAttribute("role","checkbox"); row.setAttribute("aria-checked","false");
+    row.innerHTML = `<div class="cl-box">✓</div><span class="cl-label">${label}</span>`;
+    const t = ()=>{ const on = row.classList.toggle("checked"); row.setAttribute("aria-checked", on); upd(); };
+    row.addEventListener("click", t);
+    row.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); t(); }});
+    list.appendChild(row);
+  });
+  upd();
+}
+
+
+const TC = {G:"#12B3A0", M:"#1E88E5"};
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+async function copyText(t, msgEl){
+  try{ await navigator.clipboard.writeText(t); }catch(e){}
+  if(msgEl){ msgEl.classList.add("show"); setTimeout(()=>msgEl.classList.remove("show"), 2000); }
+}
+
+/* ---------- PROMPT BUILDERS ---------- */
+const OPT = {
+  style:["мультфільм у 3D","акварельний малюнок","комікс із чіткими контурами","олівцевий малюнок","піксель-арт","паперова аплікація"],
+  light:["м'яке денне світло","тепле світло заходу сонця","нічне світло ліхтарів","яскраве сонячне світло","казкове сяйво"],
+  colors:["яскраві й веселі кольори","пастельні кольори","синьо-жовта гама","теплі помаранчеві тони","холодні сині тони"],
+  mood:["радісний","загадковий","спокійний","пригодницький","смішний"],
+  ratio:["1:1 (квадрат)","16:9 (широкий)","9:16 (вертикальний)","4:3"]
+};
+function selHtml(id, label, list, first){
+  return `<div class="builder-field"><label for="${id}">${label}</label><select id="${id}">${first? `<option value="">— не обирати —</option>`:""}${list.map(o=>`<option value="${o}">${o}</option>`).join("")}</select></div>`;
+}
+/* ---------- SAFETY ---------- */
+buildChecklist([
+  "Акаунти ChatGPT, Gemini і Canva відкриває <b>дорослий</b> (або навчальна версія за запрошенням учителя). Я працюю поруч, у ролі режисера.",
+  "У сюжеті й промптах немає <b>особистих даних</b>: справжніх прізвищ, адрес, назви школи, телефонів.",
+  "Герої — <b>вигадані</b>. Я не створюю персонажів із реальних людей (друзів, учителів, родичів) і не копіюю відомих героїв.",
+  "Я не завантажую в ШІ <b>фото людей</b>. Для опори беру лише власні малюнки героїв і згенеровані аркуші.",
+  "Не обходжу фільтри безпеки. Якщо сюжет чи результат лякає або недоречний — закриваю його й кажу дорослому. Комікс має бути добрим для всіх читачів.",
+  "Підписую роботу: <b>«створено за допомогою ШІ»</b>, і перевіряю, чи немає на картинках дивних літер чи деталей.",
+], "safeList","safeBar","safeStatus", (n,t)=> n===t? "🏅 Значок «Безпечний автор» отримано! Можна творити." : `Прочитано правил: ${n} з ${t}`);
+
+/* ---------- TYPES ---------- */
+buildWhaleGrid([
+  {icon:"🗞️", title:"Комікс-стрип", body:"Короткий ряд із 3–4 кадрів, часто з жартом у фіналі. Найпростіший формат для початку."},
+  {icon:"🖼️", title:"Однокадровий", body:"Усе вміщується в одну картинку: сцена, жарт чи ідея. Нічого не «рухається», тому кадр має бути дуже виразним."},
+  {icon:"📄", title:"Сторінковий комікс", body:"Сторінка з 5–8 кадрів різних розмірів. Класична форма пригодницьких історій для друку й для екрана."},
+  {icon:"📖", title:"Манга", body:"Японський стиль. Читають справа наліво, а історія часто чорно-біла, з виразними емоціями й швидким ритмом."},
+  {icon:"📱", title:"Вебтун", body:"Довга вертикальна стрічка, яку гортають пальцем. Кадри йдуть один під одним, а паузи — це порожні проміжки."},
+  {icon:"📚", title:"Графічний роман", body:"Довга серйозна історія на десятки сторінок. Для навчання беремо її «міні-версію» на кілька розгортань."},
+], "typesGrid");
+
+/* ---------- LAWS ---------- */
+const laws = [
+  {icon:"🔲", title:"Кадр і жолоб", body:"<b>Кадр</b> — це рамка зі сценою, а <b>жолоб</b> — проміжок між кадрами. У жолобі читач подумки «додумує», що сталося між кадрами. Зроби проміжки однаковими, щоб сторінка виглядала охайно.", example:"Для ШІ: просимо одну окрему картинку-кадр, а рамки й проміжки робимо вже в Canva."},
+  {icon:"👀", title:"Читання", body:"Читач іде <b>зліва направо й зверху вниз</b> (як текст). У манзі — справа наліво. Дії, які відбуваються першими, мають стояти раніше.", example:"Нумеруй сцени ще до генерації: 01, 02, 03…"},
+  {icon:"☝️", title:"Одна думка", body:"У кожному кадрі відбувається <b>одна головна подія</b>. Якщо у кадрі «прийшов, побачив, злякався, втік», розбий його на кілька.", example:"Один промпт — одна подія, а не весь сюжет."},
+  {icon:"🎥", title:"Плани", body:"Чергуй <b>загальний, середній, крупний плани й деталь</b>, а також ракурси (з рівня очей, знизу, зверху). Крупний план показує емоції, а загальний — місце.", example:"В промпті пиши: «План: крупний, ракурс знизу»."},
+  {icon:"🔗", title:"Безперервність", body:"Герої мають виглядати <b>однаково</b>: ті самі одяг, кольори, пропорції. Подія в кадрі має логічно випливати з попередньої: причина → наслідок.", example:"Копіюй шапку з паспортами героїв у кожну сцену."},
+  {icon:"💬", title:"Бабли й текст", body:"<b>Бабл</b> — хмаринка з мовою героя. Текст короткий: 1–2 речення, до 8–10 слів. Бабли читають у тому ж порядку, що й кадри, і вони не закривають обличчя.", example:"У промпті: «зверху залиш порожнє місце під бабл. Без літер на картинці»."},
+  {icon:"🎢", title:"Сюжетна арка", body:"Історія має <b>початок (зав'язка), розвиток, кульмінацію й фінал</b>. Кульмінація — найнапруженіша мить. Фінал дає відповідь: чим усе закінчилося.", example:"У 6 сценах: 1 — зав'язка, 2–3 — розвиток, 4 — ускладнення, 5 — кульмінація, 6 — фінал."},
+  {icon:"⏱️", title:"Ритм і пауза", body:"Важливі миті роби <b>більшими</b>, а прості — меншими. Після напруженого кадру дай паузу. Закінчуй сторінку інтригою, щоб читач перегорнув.", example:"Кульмінацію малюй у широкому форматі 16:9."},
+];
+buildMindmap(laws,"lawLines","lawNodes","lawDetail");
+selectMindNode(laws,0,"lawNodes","lawDetail",false);
+
+/* ---------- SHOT LAB ---------- */
+const shots = [
+  {name:"Загальний план", icon:"🏞️", vb:"0 0 400 260", use:"Показує, <b>де</b> відбувається історія й скільки там героїв. Ідеально для першої сцени й фіналу.", prompt:"План: загальний, герої невеликі, видно все місце дії."},
+  {name:"Середній план", icon:"🧍", vb:"130 70 140 91", use:"Показує героя <b>до пояса</b> й те, що він робить. Це основний «робочий» план коміксу.", prompt:"План: середній, герой до пояса, видно жест і дію."},
+  {name:"Крупний план", icon:"🙂", vb:"158 80 86 56", use:"Показує <b>обличчя й емоцію</b>: подив, радість, страх. Використовуй у важливі моменти.", prompt:"План: крупний, у кадрі обличчя героя, добре видно емоцію."},
+  {name:"Деталь", icon:"🔑", vb:"214 150 70 45", use:"Показує <b>важливий предмет</b>: ключ, записку, кнопку. Читач одразу розуміє, що це важливо.", prompt:"План: деталь, у центрі кадру ключ у руці героя."},
+];
+const shotTabs = document.getElementById("shotTabs"), shotSvg = document.getElementById("shotSvg"), shotInfo = document.getElementById("shotInfo");
+function pickShot(i){
+  [...shotTabs.children].forEach((b,j)=>b.classList.toggle("on", i===j));
+  const s = shots[i]; shotSvg.setAttribute("viewBox", s.vb);
+  shotInfo.innerHTML = `<h4>${s.icon} ${s.name}</h4><p>${s.use}</p><div class="promptbox" style="margin:10px 0 0;"><span class="lab">Що писати в промпті</span>${esc(s.prompt)}</div>`;
+}
+shots.forEach((s,i)=>{ const b=document.createElement("button"); b.textContent=`${s.icon} ${s.name}`; b.addEventListener("click",()=>pickShot(i)); shotTabs.appendChild(b); });
+pickShot(0);
+
+/* ---------- SCENE FEATURES ---------- */
+buildWhaleGrid([
+  {icon:"🚫", title:"Без тексту на картинці", body:"ШІ часто робить помилки в літерах. Тому пиши: «без літер і написів», а текст додавай у Canva."},
+  {icon:"🗨️", title:"Місце під бабл", body:"Попроси залишити порожню ділянку (зверху чи знизу), де потім стоятиме хмаринка з текстом."},
+  {icon:"📐", title:"Один формат для всіх", body:"Обери співвідношення сторін (наприклад, 4:3) і вказуй його в кожному промпті, тоді кадри легко зібрати."},
+  {icon:"🧬", title:"Незмінна шапка", body:"Стиль і паспорти героїв копіюй у кожну сцену слово в слово. Це найкращий засіб, щоб герої не змінювалися."},
+  {icon:"🔁", title:"Генеруй у тому самому чаті", body:"Сцени з однієї розмови зазвичай схожіші між собою. Але стабільність не гарантована, тому порівнюй і уточнюй."},
+  {icon:"☝️", title:"Одна подія — один промпт", body:"Не вкладай у запит весь сюжет. Окрема сцена — окремий запит, з одним планом і однією емоцією."},
+], "sceneFeat");
+
+/* ---------- SCENE BUILDER ---------- */
+const SH = {
+  style:["комікс із чіткими контурами","мультфільм у 3D","акварельний малюнок","олівцевий малюнок","піксель-арт","паперова аплікація"],
+  plan:shots.map(s=>s.name.toLowerCase()),
+  angle:["з рівня очей","знизу (герой виглядає великим)","зверху (герой виглядає маленьким)","збоку"],
+  emo:["радість","подив","страх","злість","сум","гордість","цікавість","розгубленість"],
+  light:["м'яке денне світло","тепле світло заходу сонця","нічне світло місяця","яскраве сонячне світло","казкове сяйво"],
+  ratio:["4:3","3:4","1:1","16:9","9:16"],
+  bubble:["зверху","знизу","збоку","не потрібне"],
+};
+const scTabs = document.getElementById("scTabs"), scGrid = document.getElementById("scGrid");
+let scMode = "gpt";
+[["gpt","💬 ChatGPT"],["gem","✨ Gemini"]].forEach(([m,t])=>{ const b=document.createElement("button"); b.textContent=t; b.addEventListener("click",()=>{ scMode=m; [...scTabs.children].forEach((c,i)=>c.classList.toggle("on",(i===0)===(m==="gpt"))); scUpd(); }); scTabs.appendChild(b); });
+scTabs.children[0].classList.add("on");
+scGrid.innerHTML = `
+  <div class="builder-field"><label for="sc_style">Стиль (шапка)</label><select id="sc_style">${SH.style.map(o=>`<option>${o}</option>`).join("")}</select></div>
+  <div class="builder-field" style="grid-column:1/-1;"><label for="sc_heroes">Герої (шапка)</label><input class="txt-in" id="sc_heroes" type="text" placeholder="Зоряна — дівчинка в сріблястому скафандрі; кіт Мур — сірий"></div>
+  <div class="builder-field" style="grid-column:1/-1;"><label for="sc_event">Що відбувається *</label><input class="txt-in" id="sc_event" type="text" placeholder="Зоряна й Мур відкопують скриню"></div>
+  <div class="builder-field"><label for="sc_place">Де</label><input class="txt-in" id="sc_place" type="text" placeholder="на пляжі, вночі"></div>
+  ${selHtml("sc_plan","План",SH.plan,true)}
+  ${selHtml("sc_angle","Ракурс",SH.angle,true)}
+  ${selHtml("sc_emo","Емоція героя",SH.emo,true)}
+  ${selHtml("sc_light","Світло",SH.light,true)}
+  ${selHtml("sc_ratio","Формат кадру",SH.ratio,false)}
+  ${selHtml("sc_bubble","Місце під бабл",SH.bubble,false)}`;
+const sg = id=>document.getElementById("sc_"+id);
+function scText(){
+  const v = {}; ["style","heroes","event","place","plan","angle","emo","light","ratio","bubble"].forEach(k=>v[k]=sg(k).value.trim());
+  const ev = v.event || "[що відбувається]", hr = v.heroes || "[герої з паспортів]";
+  const bub = v.bubble && v.bubble!=="не потрібне" ? `Залиш порожнє місце ${v.bubble} під бабл. ` : "";
+  if(scMode==="gpt"){
+    let t = `Створи кадр коміксу.\n- Стиль: ${v.style}\n- Герої: ${hr}\n- Сцена: ${ev}${v.place? ", "+v.place : ""}`;
+    if(v.plan) t += `\n- План: ${v.plan}`;
+    if(v.angle) t += `\n- Ракурс: ${v.angle}`;
+    if(v.emo) t += `\n- Емоція героя: ${v.emo}`;
+    if(v.light) t += `\n- Світло: ${v.light}`;
+    t += `\n- Формат: ${v.ratio}`;
+    if(bub) t += `\n- ${bub.trim()}`;
+    t += `\n- Без тексту, літер і написів на картинці. Герої мають бути такими самими, як в описі.`;
+    return t;
+  }
+  let t = `Намалюй кадр коміксу у стилі «${v.style}». Герої: ${hr}. ${ev.charAt(0).toUpperCase()+ev.slice(1)}${v.place? ", "+v.place : ""}.`;
+  if(v.plan || v.angle) t += ` Кадр: ${[v.plan, v.angle? "ракурс "+v.angle : ""].filter(Boolean).join(", ")}.`;
+  if(v.emo) t += ` Емоція героя — ${v.emo}.`;
+  if(v.light) t += ` Світло: ${v.light}.`;
+  t += ` Формат кадру ${v.ratio}. ${bub}Не додавай жодного тексту, літер чи написів. Зберігай вигляд героїв незмінним.`;
+  return t;
+}
+function scUpd(){
+  const n = ["heroes","event","place","plan","angle","emo","light"].filter(k=>sg(k).value.trim()).length;
+  document.getElementById("scMeter").style.width = (n/7*100)+"%";
+  document.getElementById("scLab").textContent = `Готовність промпту: ${n} з 7 — ` + (n<3? "замало, кадри будуть різними" : n<6? "добре, додай ще деталі" : "чудовий промпт сцени!");
+  const o = document.getElementById("scOut"); o.innerHTML = `<span class="lab">${scMode==="gpt"? "Промпт для ChatGPT":"Промпт для Gemini"}</span>`; o.appendChild(document.createTextNode(scText()));
+}
+scGrid.querySelectorAll("input,select").forEach(el=>{ el.addEventListener("input",scUpd); el.addEventListener("change",scUpd); });
+document.getElementById("scCopy").addEventListener("click",()=>copyText(scText(), document.getElementById("scMsg")));
+scUpd();
+
+/* ---------- ALGORITHM ---------- */
+buildStepAccordion([
+  {icon:"1️⃣", title:"Крок 1 · Придумай ідею", body:"Запитай себе: <b>хто герой, чого він хоче і що йому заважає?</b> Запиши відповідь кількома словами: «Дівчинка-астронавтка шукає втрачену зірку, але її лякає темрява». Це вже зав'язка."},
+  {icon:"2️⃣", title:"Крок 2 · Розкладіть ідею на сцени", body:"Скористайся конструктором нижче й попроси ШІ запропонувати 6 сцен. Прочитай, зміни й доповни. <b>Рішення про сюжет приймаєш ти.</b>"},
+  {icon:"3️⃣", title:"Крок 3 · Зроби шапку", body:"Скопіюй із паспортів героїв короткий опис: ім'я, зовнішність, кольори. Обери один стиль. Ця <b>шапка</b> лягатиме на початок кожного промпту."},
+  {icon:"4️⃣", title:"Крок 4 · Розкадруй", body:"Для кожної сцени запиши: що відбувається, який план, яка емоція. Чергуй плани. Кульмінацію зроби найбільшою."},
+  {icon:"5️⃣", title:"Крок 5 · Згенеруй сцени по одній", body:"Разом із дорослим вставляй промпти в ChatGPT чи Gemini. <b>Одна сцена — один запит.</b> Спершу згенеруй першу сцену, а потім переходь до наступних у тому самому чаті."},
+  {icon:"6️⃣", title:"Крок 6 · Перевір і виправ", body:"Порівняй сцени: чи однакові герої, одяг, кольори? Чи немає тексту й дивних деталей? Якщо щось не так, уточни: «Залиш усе без змін, але зроби героя таким, як у першій сцені»."},
+  {icon:"7️⃣", title:"Крок 7 · Збережи й підготуй до Canva", body:"Збережи кожну сцену в одному форматі. Назви файли <b>01, 02, 03…</b> і додай підпис «створено за допомогою ШІ». Тепер їх можна монтувати."},
+], "algSteps");
+
+/* story builder */
+const stGrid = document.getElementById("stGrid");
+stGrid.innerHTML = `
+  <div class="builder-field" style="grid-column:1/-1;"><label for="st_heroes">Герої</label><input class="txt-in" id="st_heroes" type="text" placeholder="Зоряна, кіт Мур, пустотливий робот Бзик"></div>
+  <div class="builder-field"><label for="st_genre">Жанр</label><select id="st_genre">${["пригода","казка","детектив","комедія","фантастика","історія про дружбу"].map(o=>`<option>${o}</option>`).join("")}</select></div>
+  <div class="builder-field"><label for="st_n">Скільки сцен</label><select id="st_n"><option>6</option><option>8</option></select></div>
+  <div class="builder-field" style="grid-column:1/-1;"><label for="st_place">Де відбувається</label><input class="txt-in" id="st_place" type="text" placeholder="на далекій планеті з вогняними квітами"></div>
+  <div class="builder-field" style="grid-column:1/-1;"><label for="st_idea">Моя ідея (хто що хоче і що заважає) *</label><input class="txt-in" id="st_idea" type="text" placeholder="Зоряна шукає втрачену зірку, але її лякає темрява"></div>`;
+const stg = id=>document.getElementById("st_"+id);
+function stText(){
+  const h = stg("heroes").value.trim()||"[мої герої]", idea = stg("idea").value.trim()||"[моя ідея]", pl = stg("place").value.trim();
+  return `Допоможи мені придумати сюжет дитячого коміксу з ${stg("n").value} сцен. Жанр: ${stg("genre").value}.\nГерої: ${h}.${pl? "\nМісце дії: "+pl+"." : ""}\nМоя ідея: ${idea}.\n\nДля кожної сцени напиши: номер, що відбувається (1–2 речення), яким має бути план кадру (загальний, середній, крупний чи деталь) і яка емоція героя. Використай структуру: зав'язка, розвиток, ускладнення, кульмінація, добрий фінал.\nПравила: герої лише вигадані, без реальних людей і відомих персонажів; без страшних сцен; діалог у кожній сцені — не більше 8 слів. Якщо тобі бракує деталей, спершу постав мені кілька запитань.`;
+}
+function stUpd(){ const o=document.getElementById("stOut"); o.innerHTML=`<span class="lab">Промпт для сюжету</span>`; o.appendChild(document.createTextNode(stText())); }
+stGrid.querySelectorAll("input,select").forEach(el=>{ el.addEventListener("input",stUpd); el.addEventListener("change",stUpd); });
+document.getElementById("stCopy").addEventListener("click",()=>copyText(stText(), document.getElementById("stMsg")));
+stUpd();
+
+/* storyboard */
+(function(){
+  const N = 8; const sc = Array.from({length:N},()=>({ev:"",plan:"",emo:""}));
+  let cur = 0;
+  const head = document.getElementById("sbHead"), tabs = document.getElementById("sbTabs"), card = document.getElementById("sbCard");
+  head.innerHTML = `
+    <div class="builder-field"><label for="sb_style">Стиль (шапка)</label><select id="sb_style">${SH.style.map(o=>`<option>${o}</option>`).join("")}</select></div>
+    <div class="builder-field"><label for="sb_ratio">Формат кадру</label><select id="sb_ratio">${SH.ratio.map(o=>`<option>${o}</option>`).join("")}</select></div>
+    <div class="builder-field" style="grid-column:1/-1;"><label for="sb_heroes">Герої (шапка)</label><input class="txt-in" id="sb_heroes" type="text" placeholder="Зоряна — дівчинка в сріблястому скафандрі; кіт Мур — сірий із білими лапками"></div>`;
+  for(let i=0;i<N;i++){ const b=document.createElement("button"); b.textContent=`Сцена ${i+1}`; b.addEventListener("click",()=>{ cur=i; draw(); }); tabs.appendChild(b); }
+  const $ = id=>document.getElementById(id);
+  card.innerHTML = `
+    <div class="builder-field"><label for="sb_ev">Що відбувається в цій сцені</label><input class="txt-in" id="sb_ev" type="text" placeholder="Зоряна й Мур знаходять скриню"></div>
+    <div class="builder-grid" style="margin-top:12px; margin-bottom:0;">
+      ${selHtml("sb_plan","План",SH.plan,true)}
+      ${selHtml("sb_emo","Емоція героя",SH.emo,true)}
+    </div>`;
+  $("sb_ev").addEventListener("input",e=>{ sc[cur].ev=e.target.value; upd(); });
+  $("sb_plan").addEventListener("change",e=>{ sc[cur].plan=e.target.value; upd(); });
+  $("sb_emo").addEventListener("change",e=>{ sc[cur].emo=e.target.value; upd(); });
+  ["sb_style","sb_ratio","sb_heroes"].forEach(id=>$(id).addEventListener("input",upd)); ["sb_style","sb_ratio"].forEach(id=>$(id).addEventListener("change",upd));
+  function draw(){ [...tabs.children].forEach((b,i)=>b.classList.toggle("on",i===cur)); $("sb_ev").value=sc[cur].ev; $("sb_plan").value=sc[cur].plan; $("sb_emo").value=sc[cur].emo; upd(); }
+  function one(i){
+    const s=sc[i], hr=$("sb_heroes").value.trim()||"[герої з паспортів]";
+    return `Кадр коміксу, сцена ${i+1}. Стиль: ${$("sb_style").value}. Герої: ${hr}. Подія: ${s.ev||"[що відбувається]"}.${s.plan? " План: "+s.plan+"." : ""}${s.emo? " Емоція героя: "+s.emo+"." : ""} Формат ${$("sb_ratio").value}. Залиш порожнє місце під бабл. Без тексту й літер на картинці. Герої мають виглядати так само, як в описі.`;
+  }
+  function done(i){ return sc[i].ev.trim() && sc[i].plan; }
+  function upd(){
+    const n = sc.filter((s,i)=>done(i)).length;
+    $("sbMeter").style.width = (n/N*100)+"%";
+    const plans = new Set(sc.filter((s,i)=>done(i)).map(s=>s.plan)).size;
+    $("sbLab").textContent = `Розкадровано сцен: ${n} з ${N} (потрібно щонайменше 6) · різних планів: ${plans}${n>=3 && plans<2? " — додай більше різноманітності" : ""}`;
+    const o=$("sbOut"); o.innerHTML=`<span class="lab">Промпт сцени ${cur+1}</span>`; o.appendChild(document.createTextNode(one(cur)));
+  }
+  $("sbCopy").addEventListener("click",()=>copyText(one(cur), $("sbMsg")));
+  $("sbCopyAll").addEventListener("click",()=>copyText(sc.map((s,i)=>done(i)? one(i) : null).filter(Boolean).join("\n\n"), $("sbMsg")));
+  draw();
+})();
+
+/* ---------- LAYOUTS ---------- */
+function rects(x0,y0,w,h,gap,rows){
+  const out=[]; const totalH = h - gap*(rows.length-1); let y=y0;
+  rows.forEach(r=>{ const rh = totalH*r.h; const sum=r.cols.reduce((a,b)=>a+b,0); const cw = w - gap*(r.cols.length-1); let x=x0;
+    r.cols.forEach(c=>{ const pw = cw*c/sum; out.push([x,y,pw,rh]); x+=pw+gap; }); y+=rh+gap; });
+  return out;
+}
+const R3 = ()=>({h:1,cols:[1,1]});
+const layouts = [
+  {name:"Сторінка 2×3", pages:[[70,10,180,240]], panels:rects(78,18,164,224,6,[R3(),R3(),R3()]), desc:"Шість однакових кадрів. Проста й надійна схема: читається легко, ідеально для першого коміксу.", use:"Коли в кожній сцені одна подія й однаковий формат кадру (наприклад, 4:3).", canva:"Візьми сітку 2×3 з «Елементи → Сітки» й перетягни в клітинки по одній сцені."},
+  {name:"Великий кадр + малі", pages:[[70,10,180,240]], panels:rects(78,18,164,224,6,[{h:.45,cols:[1]},{h:.275,cols:[1,1]},{h:.275,cols:[1,1]}]), desc:"Угорі великий кадр — для кульмінації чи важливого місця, а нижче чотири менші.", use:"Коли в сторінці є одна дуже важлива мить.", canva:"Постав дві сітки: одну з одного ряду, другу з двох рядів. Великий кадр створи із 16:9."},
+  {name:"Вебтун-стрічка", pages:[[105,6,110,248]], panels:rects(111,12,98,236,6,[{h:1,cols:[1]},{h:1,cols:[1]},{h:1,cols:[1]},{h:1,cols:[1]}]), desc:"Кадри один під одним, а між ними порожнє місце — пауза. Читач гортає пальцем.", use:"Для історій, які читають з телефона.", canva:"Зроби дуже високу сторінку (власні розміри) й розстав кадри один під одним з однаковими проміжками."},
+  {name:"Динамічна «сходинка»", pages:[[70,10,180,240]], panels:rects(78,18,164,224,6,[{h:.3,cols:[.4,.6]},{h:.4,cols:[1]},{h:.3,cols:[.6,.4]}]), desc:"Кадри різної ширини створюють ритм: швидко — повільно — швидко.", use:"Коли треба показати рух і напругу.", canva:"Накидай прямокутні рамки різної ширини й вирівняй краї та проміжки."},
+  {name:"Розгортання (2 сторінки)", pages:[[8,10,150,240],[162,10,150,240]], panels:[...rects(14,16,138,228,6,[{h:.5,cols:[1,1]},{h:.5,cols:[1,1]}]), ...rects(168,16,138,228,6,[{h:.68,cols:[1]},{h:.32,cols:[1,1]}])], desc:"Дві сторінки поруч. Ліва містить чотири кадри, права — великий кадр і два малі. Читач бачить обидві одразу.", use:"Коли правий верхній кадр має стати «вау»-моментом. Не відкривай розв'язку на правій сторінці до перегортання.", canva:"Зроби дві сторінки однакового розміру й дивися на них поруч. Інтригу став наприкінці правої сторінки."},
+];
+const layTabs = document.getElementById("layTabs"), laySvg = document.getElementById("laySvg"), layInfo = document.getElementById("layInfo");
+function pickLay(i){
+  [...layTabs.children].forEach((b,j)=>b.classList.toggle("on",i===j));
+  const L = layouts[i]; let s="";
+  L.pages.forEach(p=>{ s+=`<rect class="lay-paper" x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="4"/>`; });
+  L.panels.forEach((r,k)=>{ s+=`<rect class="lay-panel" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="3"/><text class="lay-num" x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+5}" text-anchor="middle">${k+1}</text>`; });
+  laySvg.innerHTML = s;
+  layInfo.innerHTML = `<h4>${L.name}</h4><p>${L.desc}</p><p><b>Коли підходить:</b> ${L.use}</p><p style="margin:0;"><b>У Canva:</b> ${L.canva}</p>`;
+}
+layouts.forEach((l,i)=>{ const b=document.createElement("button"); b.textContent=l.name; b.addEventListener("click",()=>pickLay(i)); layTabs.appendChild(b); });
+pickLay(0);
+
+/* ---------- ORDER GAME ---------- */
+(function(){
+  const story = [["🥀","Робот бачить зів'ялий паросток"],["🚿","Він бере лійку й поливає"],["🌱","Паросток оживає й росте"],["😀","Робот радіє та обіймає квітку"]];
+  const shuffled = [2,0,3,1];
+  const cards = document.getElementById("ordCards"), slots = document.getElementById("ordSlots"), msg = document.getElementById("ordMsg");
+  let chosen = [];
+  function draw(res){
+    cards.innerHTML = ""; slots.innerHTML = "";
+    shuffled.forEach(idx=>{
+      const b=document.createElement("button"); b.className="ord-card"+(chosen.includes(idx)?" used":""); b.innerHTML=`<span class="em">${story[idx][0]}</span>${story[idx][1]}`;
+      b.addEventListener("click",()=>{ if(chosen.length<4){ chosen.push(idx); msg.textContent="Склади історію: початок → дія → зміна → результат."; draw(); } });
+      cards.appendChild(b);
+    });
+    for(let i=0;i<4;i++){
+      const d=document.createElement("div"); d.className="ord-slot";
+      if(chosen[i]!==undefined){ d.innerHTML=`<div class="n">${i+1}</div>${story[chosen[i]][0]} ${story[chosen[i]][1]}`; if(res) d.classList.add(chosen[i]===i?"ok":"no"); }
+      else d.innerHTML=`<div class="n">${i+1}</div>порожньо`;
+      slots.appendChild(d);
+    }
+  }
+  document.getElementById("ordCheck").addEventListener("click",()=>{
+    if(chosen.length<4){ msg.textContent="Спершу поклади всі чотири кадри."; return; }
+    const ok = chosen.every((c,i)=>c===i); draw(true);
+    msg.textContent = ok? "🎉 Правильно! Причина йде перед наслідком, а фінал — наприкінці." : "Не зовсім. Подумай: що було першим і що сталося внаслідок дії? Спробуй ще раз.";
+  });
+  document.getElementById("ordReset").addEventListener("click",()=>{ chosen=[]; msg.textContent="Склади історію: початок → дія → зміна → результат."; draw(); });
+  draw();
+})();
+
+/* ---------- CANVA ---------- */
+buildStepAccordion([
+  {icon:"1️⃣", title:"Створи дизайн", body:"Відкрий Canva й створи новий дизайн. Для сторінки обери аркуш (наприклад, A4) або власні розміри. Для вебтуна зроби дуже високу сторінку. Для розгортання створи дві однакові сторінки."},
+  {icon:"2️⃣", title:"Завантаж сцени", body:"Відкрий розділ <b>«Завантаження»</b> (Uploads) і додай усі файли сцен 01, 02, 03… Відсортуй їх так, щоб було зручно брати по порядку."},
+  {icon:"3️⃣", title:"Зроби рамки", body:"У розділі <b>«Елементи»</b> знайди «Сітки» чи «Рамки» й обери макет. Перетягни сцени у клітинки по порядку. Зображення можна пересувати всередині рамки."},
+  {icon:"4️⃣", title:"Вирівняй проміжки", body:"Проміжки між кадрами мають бути однаковими. Виділи кадри й скористайся вирівнюванням і розподілом по відстані («Положення»). Один товстий або тонкий контур для всіх."},
+  {icon:"5️⃣", title:"Додай бабли", body:"В «Елементах» знайди «бабл», «хмаринка мовлення» чи «speech bubble». Постав у залишене місце так, щоб не закривати обличчя. Хвостик бабла показує, хто говорить."},
+  {icon:"6️⃣", title:"Додай текст", body:"Напиши коротку репліку (до 8–10 слів). Обери шрифт із підтримкою кирилиці й <b>перевір літери «і, ї, є, ґ»</b>. Розмір має бути читабельним. Для звуків («БАМ!») візьми великий шрифт."},
+  {icon:"7️⃣", title:"Збережи й підпиши", body:"Перевір порядок читання. Підпиши роботу: «Комікс створено за допомогою ШІ». Завантаж як PNG або PDF і збережи також проєкт у Canva."},
+], "canvaSteps");
+
+buildChecklist([
+  "Кадри розставлені в правильному порядку читання (зліва направо, зверху вниз)",
+  "Проміжки між кадрами однакові, краї вирівняні",
+  "Бабли не закривають обличчя, а хвостики вказують на того, хто говорить",
+  "Текст короткий і читабельний, усі літери (і, ї, є, ґ) відображаються правильно",
+  "Кульмінація має найбільший або найвиразніший кадр",
+  "На сторінці є підпис «створено за допомогою ШІ»",
+], "monList","monBar","monStatus", (n,t)=> n===t? "🏆 Сторінка готова до показу!" : `Перевірено: ${n} з ${t}`);
+
+/* ---------- MY COMIC ---------- */
+buildChecklist([
+  "Придумав(ла) <b>власну ідею</b> й записав(ла) її одним реченням",
+  "Попросив(ла) ШІ розвинути ідею в 6–8 сцен і <b>змінив(ла)</b> щось по-своєму",
+  "Підготував(ла) шапку: єдиний стиль і описи героїв",
+  "Розкадрував(ла) сцени: у кожній є подія, план і емоція",
+  "Згенерував(ла) <b>всі сцени</b> разом із дорослим, по одній",
+  "Порівняв(ла) героїв у різних сценах і виправив(ла) невдалі кадри",
+  "Підписав(ла) файли 01, 02, 03… і додав(ла) «створено ШІ»",
+], "mkList","mkBar","mkStatus", (n,t)=>{
+  const lv = n===0? "Новачок 🌱" : n<3? "Початківець 🔰" : n<5? "Автор сюжету ✍️" : n<t? "Режисер коміксу 🎬" : "Майстер коміксу 🏆";
+  return `Рівень: ${lv} (${n} з ${t})`;
+});
+buildChecklist([
+  "Усі сцени мають однаковий формат (наприклад, 4:3)",
+  "Файли збережені як зображення (PNG чи JPG) окремо, по одному на сцену",
+  "На картинках немає тексту й дивних літер",
+  "У кожній сцені є вільне місце під бабл",
+  "Файли названі за порядком: 01, 02, 03…",
+  "Окремо збережені промпти й шапка, щоб за потреби повторити сцену",
+], "tcList","tcBar","tcStatus", (n,t)=> n===t? "📦 Усе готово до монтажу в Canva!" : `Готовність: ${n} з ${t}`);
+
+buildStepAccordion([
+  {icon:"🧬", title:"Герої виглядають по-різному", body:"Скопіюй шапку з описом героїв повністю. Додай: «Герої мають бути такими самими, як на першій картинці». Генеруй у тому самому чаті. Якщо не допомагає, спрости одяг і деталі героя."},
+  {icon:"🔤", title:"ШІ дописав текст на картинці", body:"Додай до промпту: «Без літер, слів і написів». Якщо напис залишився, попроси: «Прибери весь текст, решту залиш без змін». Текст додаш у Canva."},
+  {icon:"⏳", title:"Вичерпався безкоштовний ліміт", body:"Безкоштовні плани обмежують кількість зображень на добу. Працюйте в парах (одна генерація на пару), перемикайтеся між ChatGPT і Gemini, а решту сцен завершіть пізніше. Спочатку генеруй найважливіші сцени."},
+  {icon:"📐", title:"Кадри різного розміру", body:"Вкажи формат у кожному промпті («формат 4:3»). Якщо вже вийшло по-різному, обріж кадри в Canva до однакових рамок."},
+  {icon:"🎭", title:"Сцена не така, як я уявляв(ла)", body:"Уточни одну річ: «Заміни лише ракурс на вид знизу, решту залиш». Не змінюй багато одразу. Якщо не виходить, спрости сцену чи розбий її на дві."},
+], "helpGrid");
+
+/* ---------- QUIZ ---------- */
+const quizData = [
+  {q:"Що таке жолоб у коміксі?", opts:["Тип бабла","Проміжок між кадрами","Вид шрифту","Назва стилю"], correct:1, explain:"Жолоб — це проміжок між кадрами, у якому читач сам «дописує» події."},
+  {q:"У якому порядку читають європейський комікс?", opts:["Справа наліво","Знизу вгору","Зліва направо й зверху вниз","Як завгодно"], correct:2, explain:"Читаємо як текст: зліва направо й зверху вниз. У манзі порядок зворотний (справа наліво)."},
+  {q:"Який план найкраще показує емоцію героя?", opts:["Загальний","Крупний","Деталь предмета","Жоден"], correct:1, explain:"Крупний план показує обличчя, тож добре видно подив, радість чи страх."},
+  {q:"З яких трьох частин складається промпт сцени?", opts:["Шапка, сцена, техніка","Привітання, прохання, подяка","Заголовок, абзац, підпис","Колір, форма, розмір"], correct:0, explain:"Шапка (стиль і герої) + сцена (подія, план, емоція) + техніка (формат, місце під бабл, без тексту)."},
+  {q:"Чому текст краще додавати в Canva, а не просити ШІ написати його на картинці?", opts:["Так заборонено","ШІ часто робить помилки в літерах","У Canva немає шрифтів","ШІ не вміє малювати"], correct:1, explain:"ШІ малює літери як візерунок і може помилитися. У Canva текст точний і його легко змінити."},
+  {q:"Що допомагає тому, щоб герої були однаковими в усіх сценах?", opts:["Щоразу нова ідея","Незмінна шапка з описом героїв у кожному промпті","Різні стилі","Менше слів"], correct:1, explain:"Копіюй шапку слово в слово й генеруй сцени в одному чаті. Так герої змінюються менше."},
+  {q:"Яку роль у сюжеті має кульмінація?", opts:["Показує, де відбувається дія","Є найнапруженішою миттю історії","Завершує історію жартом","Представляє героїв"], correct:1, explain:"Кульмінація — найважливіша мить перед фіналом. Її роблять більшою й виразнішою."},
+  {q:"Що правильно робити з сюжетом, який запропонував ШІ?", opts:["Прийняти без змін","Прочитати, змінити й додати свої ідеї","Видалити й узяти чужий комікс","Не читати"], correct:1, explain:"Ідея — твоя. ШІ допомагає, а рішення про сюжет приймає автор."},
+];
+let qi=0, qScore=0;
+const quizBody = document.getElementById("quizBody"), quizProgress = document.getElementById("quizProgress");
+quizData.forEach(()=>quizProgress.appendChild(document.createElement("span")));
+function renderQuiz(){
+  [...quizProgress.children].forEach((s,i)=>s.classList.toggle("done", i<qi));
+  if(qi>=quizData.length){
+    quizBody.innerHTML = `<div class="quiz-result"><div class="score">${qScore}/${quizData.length}</div><p style="color:var(--ink-soft);">${qScore===quizData.length? "Відмінно! Ти справжній(я) автор(ка) коміксів.": qScore>=6? "Дуже добре! Ще трохи — і буде ідеально.":"Непогано! Перечитай теми й спробуй ще раз."}</p><button class="next-btn ready" id="restartBtn">↺ Пройти ще раз</button></div>`;
+    document.getElementById("restartBtn").addEventListener("click", ()=>{ qi=0; qScore=0; renderQuiz(); });
+    return;
+  }
+  const item = quizData[qi];
+  quizBody.innerHTML = `<div class="quiz-q">${qi+1}. ${item.q}</div><div class="quiz-opts" id="quizOpts"></div><div class="qz-explain" id="qzExplain">${item.explain}</div><div class="qz-nav"><button class="next-btn" id="nextBtn">${qi===quizData.length-1? "Результат →":"Далі →"}</button></div>`;
+  const opts = document.getElementById("quizOpts");
+  item.opts.forEach((o,i)=>{
+    const b = document.createElement("button"); b.className="qz-btn"; b.textContent=o;
+    b.addEventListener("click", ()=>{
+      [...opts.children].forEach(c=>c.style.pointerEvents="none");
+      if(i===item.correct){ b.classList.add("correct"); qScore++; }
+      else{ b.classList.add("wrong"); opts.children[item.correct].classList.add("correct"); }
+      document.getElementById("qzExplain").classList.add("show");
+      document.getElementById("nextBtn").classList.add("ready");
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById("nextBtn").addEventListener("click", ()=>{ qi++; renderQuiz(); });
+}
+renderQuiz();
+
+/* ---------- CHEAT + GLOSSARY ---------- */
+const cheat = [["🎨","1. Стиль (шапка)"],["🦸","2. Герої (шапка)"],["🎬","3. Подія"],["📍","4. Місце"],["🎥","5. План і ракурс"],["😊","6. Емоція"],["📐","7. Формат"],["🗨️","8. Місце під бабл, без тексту"]];
+const cheatGrid = document.getElementById("cheatGrid");
+cheat.forEach((r,i)=>{ const d=document.createElement("div"); d.className="cheat-item"; d.style.background=rainbow[i%rainbow.length]; d.innerHTML=`<div style="font-size:20px;margin-bottom:4px;">${r[0]}</div>${r[1]}`; cheatGrid.appendChild(d); });
+const glossTerms = [
+  ["📚","Комікс","історія, розказана послідовністю кадрів із малюнків і короткого тексту."],
+  ["🔲","Кадр (панель)","одна рамка зі сценою, що показує одну подію."],
+  ["↔️","Жолоб","проміжок між кадрами, де читач сам «домислює» подію."],
+  ["💬","Бабл","хмаринка з реплікою героя."],
+  ["📦","Підпис-блок","прямокутник із текстом автора: «Наступного ранку…»."],
+  ["💥","Звуконаслідування","слова-звуки: «БАМ!», «ЧМОК!»."],
+  ["🎥","План","наскільки близько показаний герой: загальний, середній, крупний."],
+  ["📐","Ракурс","з якого боку ми дивимося: рівень очей, знизу, зверху."],
+  ["📝","Розкадрування","коротка схема всіх сцен перед малюванням."],
+  ["📖","Розгортання","дві сторінки, які читач бачить одночасно."],
+  ["🧬","Консистентність","однаковий вигляд героїв і стиль у всіх кадрах."],
+  ["🏷️","Позначка «створено ШІ»","чесний підпис про те, що зображення створила нейромережа."],
+];
+const glossGrid = document.getElementById("glossGrid");
+glossTerms.forEach((t,i)=>{ const c=document.createElement("div"); c.className="gloss-card"; c.innerHTML=`<div class="whale-ico" style="background:${rainbow[i%rainbow.length]};margin-bottom:10px;">${t[0]}</div><h4>${t[1]}</h4><p>${t[2]}</p>`; glossGrid.appendChild(c); });
+
+</script>
+</body>
+</html>
