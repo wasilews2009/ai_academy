@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Урок 13. Використання AI при роботі з аудіо</title>
+<meta name="claude:search" content="Інтерактивний навчальний посібник для дітей 8–12 років про створення музики за допомогою ШІ. Тут можна послухати міні-синтезатор, змішати теги стилів, скласти текст пісні зі структурою та зібрати паспорт власного різдвяного хіта, а також пройти квіз. Яскравий ігровий дизайн, схожий на урок-гру.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFDF7; --bg-hero:#FFF6E4; --surface:#FFFFFF;
+  --ink:#20222E; --ink-soft:#555A6E; --ink-faint:#8D91A6; --line:#ECE6D6;
+  --accent:#1E88E5; --accent-ink:#0F5FA8; --accent-soft:#E1F0FE;
+  --violet:#8B5CF6; --violet-soft:#F1EAFE;
+  --warn:#FFB020; --warn-soft:#FFF1D2;
+  --bad:#F2495C; --bad-soft:#FDE3E7;
+  --good:#22B573; --good-soft:#DDF7EC;
+  --teal:#12B3A0; --teal-soft:#DBF7F2;
+  --pink:#EC4899; --pink-soft:#FCE1EF;
+  --orange:#FF7A2F; --orange-soft:#FFE7D4;
+  --radius-s:12px; --radius-m:18px; --radius-l:28px;
+  --shadow:0 2px 0 rgba(20,22,30,.06), 0 10px 26px rgba(20,22,30,.06);
+  --shadow-pop:0 4px 0 rgba(20,22,30,.14);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14151D; --bg-hero:#191B26; --surface:#1D2029; --ink:#F1F2FA; --ink-soft:#B7BBD0;
+    --ink-faint:#83879C; --line:#2E3140; --accent-soft:#123457; --violet-soft:#291F52;
+    --warn-soft:#3E2F0C; --bad-soft:#3E1A22; --good-soft:#0F3A2A; --teal-soft:#0E3A36; --pink-soft:#3A1730; --orange-soft:#3A210F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14151D; --bg-hero:#191B26; --surface:#1D2029; --ink:#F1F2FA; --ink-soft:#B7BBD0;
+  --ink-faint:#83879C; --line:#2E3140; --accent-soft:#123457; --violet-soft:#291F52;
+  --warn-soft:#3E2F0C; --bad-soft:#3E1A22; --good-soft:#0F3A2A; --teal-soft:#0E3A36; --pink-soft:#3A1730; --orange-soft:#3A210F;
+  color-scheme: dark;
+}
+.block.c-blue{--accent:#1E88E5; --accent-ink:#0F5FA8; --accent-soft:#E1F0FE;}
+.block.c-orange{--accent:#FF7A2F; --accent-ink:#B8500F; --accent-soft:#FFE7D4;}
+.block.c-purple{--accent:#8B5CF6; --accent-ink:#5B34C4; --accent-soft:#F1EAFE;}
+.block.c-teal{--accent:#12B3A0; --accent-ink:#0B8377; --accent-soft:#DBF7F2;}
+.block.c-pink{--accent:#EC4899; --accent-ink:#B22770; --accent-soft:#FCE1EF;}
+.block.c-green{--accent:#22B573; --accent-ink:#167A4E; --accent-soft:#DDF7EC;}
+.block.c-yellow{--accent:#FFB020; --accent-ink:#8A5F0F; --accent-soft:#FFF1D2;}
+.block.c-red{--accent:#F2495C; --accent-ink:#B23A4C; --accent-soft:#FDE3E7;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .block{--accent-ink:color-mix(in srgb,var(--accent) 55%,#fff);}
+}
+:root[data-theme="dark"] .block{--accent-ink:color-mix(in srgb,var(--accent) 55%,#fff);}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth; scroll-padding-top:calc(78px + env(safe-area-inset-top,0px));}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:'Manrope',sans-serif; font-size:16px; line-height:1.6; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); -webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:'Unbounded',sans-serif; margin:0 0 .5em; line-height:1.22; font-weight:700; letter-spacing:-.01em;}
+p{margin:0 0 1em;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px;}
+img,svg{max-width:100%;}
+
+.topnav{position:sticky; top:0; z-index:50; background:rgba(255,253,247,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top,0px);}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .topnav{background:rgba(20,21,29,.88);} }
+:root[data-theme="dark"] .topnav{background:rgba(20,21,29,.88);}
+.topnav-inner{max-width:980px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:14px; overflow-x:auto; scrollbar-width:none;}
+.topnav-inner::-webkit-scrollbar{display:none;}
+.brand{font-family:'Unbounded'; font-weight:700; font-size:14px; white-space:nowrap; color:var(--accent-ink); flex:none;}
+.navlinks{display:flex; gap:4px; flex:none;}
+.navlinks a{white-space:nowrap; text-decoration:none; color:var(--ink-soft); font-weight:600; font-size:12.5px; padding:8px 11px; border-radius:999px; transition:background .15s, color .15s;}
+.navlinks a:hover{background:var(--accent-soft); color:var(--accent-ink);}
+.navlinks a.active{background:var(--ink); color:var(--surface);}
+
+.hero{
+  background:
+    radial-gradient(circle at 6% 15%, rgba(30,136,229,.16) 0, transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(255,122,47,.16) 0, transparent 38%),
+    radial-gradient(circle at 80% 90%, rgba(139,92,246,.16) 0, transparent 42%),
+    radial-gradient(circle at 15% 90%, rgba(236,72,153,.13) 0, transparent 40%),
+    var(--bg-hero);
+  padding:56px 0 44px; border-bottom:1px solid var(--line); position:relative; overflow:hidden;
+}
+.hero-eyebrow{font-family:'JetBrains Mono'; font-size:12.5px; color:var(--accent-ink); background:var(--accent-soft); display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; margin-bottom:20px;}
+.hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.hero h1{font-size:clamp(24px,4vw,38px); max-width:19ch;}
+.hero p.lede{font-size:17px; color:var(--ink-soft); max-width:62ch;}
+.hero-net{position:absolute; right:-40px; top:-30px; width:300px; opacity:.5; pointer-events:none;}
+.chiplist{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px;}
+.chip{background:var(--surface); border:2px solid var(--chip-color,var(--line)); padding:8px 14px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; box-shadow:var(--shadow-pop);}
+.chip .chip-ico{font-size:15px;}
+
+section.block{padding:52px 0; border-bottom:1px solid var(--line);}
+section.block:last-of-type{border-bottom:none;}
+.kicker{font-family:'JetBrains Mono'; font-size:13px; color:var(--accent-ink); font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:12px;}
+.kicker .num{background:var(--accent); color:#fff; width:42px; height:42px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:19px; box-shadow:var(--shadow-pop); transform:rotate(-6deg); flex:none;}
+.kicker .label{background:var(--accent-soft); color:var(--accent-ink); padding:5px 12px; border-radius:999px; letter-spacing:.02em;}
+.block h2{font-size:clamp(21px,2.8vw,28px); max-width:26ch;}
+.block > .wrap > p.intro, .block p.intro{color:var(--ink-soft); max-width:64ch; font-size:16px;}
+.callout{background:var(--accent-soft); border-radius:var(--radius-m); padding:18px 22px; font-size:15.5px; color:var(--accent-ink); margin:22px 0; border:1px solid rgba(15,157,138,.18);}
+.callout.violet{background:var(--violet-soft); color:#463A9E; border-color:rgba(111,92,224,.2);}
+.callout.warn{background:var(--warn-soft); color:#8A5F0F; border-color:rgba(222,154,44,.25);}
+.callout.pink{background:var(--pink-soft); color:#9A2A66; border-color:rgba(236,72,153,.25);}
+.callout.good{background:var(--good-soft); color:#1E7A45; border-color:rgba(47,158,91,.25);}
+.callout.bad{background:var(--bad-soft); color:#B23A4C; border-color:rgba(242,73,92,.25);}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .callout.violet{color:#CFC4FF;}
+  :root:not([data-theme="light"]) .callout.warn{color:#FFD98A;}
+  :root:not([data-theme="light"]) .callout.pink{color:#FFB6DA;}
+  :root:not([data-theme="light"]) .callout.good{color:#8CE6BC;}
+  :root:not([data-theme="light"]) .callout.bad{color:#FFA3AE;}
+}
+:root[data-theme="dark"] .callout.violet{color:#CFC4FF;}
+:root[data-theme="dark"] .callout.warn{color:#FFD98A;}
+:root[data-theme="dark"] .callout.pink{color:#FFB6DA;}
+:root[data-theme="dark"] .callout.good{color:#8CE6BC;}
+:root[data-theme="dark"] .callout.bad{color:#FFA3AE;}
+
+/* MINDMAP */
+.mindmap-wrap{position:relative; margin:30px 0 10px;}
+.mindmap-svg{width:100%; height:auto; display:block;}
+.mm-node{cursor:pointer;}
+.mm-node circle{fill:var(--surface); stroke:var(--mm-color,var(--line)); stroke-width:3; transition:.15s;}
+.mm-node:hover circle, .mm-node.active circle{fill:var(--mm-color,var(--accent)); fill-opacity:.14;}
+.mm-node.active circle{stroke-width:4;}
+.mm-node text{font-family:'Manrope'; font-weight:700; fill:var(--ink); font-size:12.5px;}
+.mm-node .mm-icon{font-size:19px;}
+.mm-hub circle{fill:var(--accent); stroke:none;}
+.mm-hub text{fill:#fff; font-family:'Unbounded'; font-size:11.5px;}
+.mm-line{stroke:var(--line); stroke-width:2.5;}
+.rule-detail{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:26px; box-shadow:var(--shadow); margin-top:8px;}
+.rule-detail-head{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+.rd-badge{font-size:20px; background:var(--rd-color,var(--accent)); color:#fff; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:var(--shadow-pop);}
+.rd-title{font-family:'Unbounded'; font-size:17px;}
+.rd-body{color:var(--ink-soft); font-size:14.5px;}
+.rd-body b{color:var(--ink);}
+.rd-example{border-radius:var(--radius-s); padding:12px 15px; font-size:13.4px; background:var(--accent-soft); color:var(--accent-ink); margin-top:12px; font-family:'JetBrains Mono';}
+
+/* ACCORDION */
+.rule-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:26px;}
+.rule-card{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--rc-color,var(--accent)); border-radius:var(--radius-m); padding:0; box-shadow:var(--shadow); overflow:hidden;}
+.rule-card.wide{grid-column:1/-1;}
+.rule-card button.rc-head{width:100%; text-align:left; background:none; border:none; cursor:pointer; padding:16px 18px; display:flex; gap:13px; align-items:flex-start; font-family:'Manrope'; color:var(--ink);}
+.rc-num{font-size:19px; color:#fff; background:var(--rc-color,var(--accent)); width:36px; height:36px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-pop);}
+.rc-head span.rc-title{font-weight:700; font-size:14.5px; flex:1; padding-top:6px;}
+.rc-head .rc-arrow{color:var(--ink-faint); transition:transform .2s; flex:none; padding-top:6px;}
+.rule-card.open .rc-arrow{transform:rotate(180deg);}
+.rc-body{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+.rc-body-in{padding:0 18px 20px 18px; font-size:14px; color:var(--ink-soft);}
+.rule-card.open .rc-body{max-height:800px;}
+
+/* WHALE CARDS */
+.whale-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:26px 0;}
+.whale{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:20px; box-shadow:var(--shadow);}
+.whale-ico{width:44px; height:44px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:12px; box-shadow:var(--shadow-pop);}
+.whale h4{font-size:15px; margin-bottom:6px;}
+.whale p{font-size:13.6px; color:var(--ink-soft); margin:0;}
+
+/* CHECKER */
+.checker{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:26px; margin-top:24px; box-shadow:var(--shadow);}
+.checker-grid{display:grid; grid-template-columns:1.2fr 1fr; gap:24px;}
+@media(max-width:780px){.checker-grid{grid-template-columns:1fr;}}
+.checker textarea{width:100%; min-height:170px; border-radius:var(--radius-m); border:1.5px solid var(--line); background:var(--bg); padding:16px; font-family:'Manrope'; font-size:14.5px; color:var(--ink); resize:vertical; line-height:1.6;}
+.checker textarea:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.checker label.fl{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin:12px 0 6px;}
+.score-ring-wrap{display:flex; flex-direction:column; align-items:center; gap:6px;}
+.score-ring{position:relative; width:150px; height:150px;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring .ring-bg{fill:none; stroke:var(--line); stroke-width:12;}
+.score-ring .ring-fg{fill:none; stroke:var(--accent); stroke-width:12; stroke-linecap:round; transition:stroke-dasharray .4s ease, stroke .4s ease;}
+.score-ring .ring-num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;}
+.score-ring .ring-num b{font-family:'Unbounded'; font-size:30px; line-height:1;}
+.score-ring .ring-num span{font-size:11px; color:var(--ink-faint); font-weight:700; text-transform:uppercase;}
+.rank-badge{margin-top:8px; font-family:'Unbounded'; font-size:13px; padding:7px 16px; border-radius:999px; color:#fff; background:var(--accent);}
+.cat-list{margin-top:18px; display:flex; flex-direction:column; gap:10px;}
+.cat-item{font-size:12.8px;}
+.cat-item .cat-top{display:flex; justify-content:space-between; margin-bottom:4px; font-weight:700;}
+.cat-bar-bg{height:7px; border-radius:999px; background:var(--line); overflow:hidden;}
+.cat-bar-fg{height:100%; border-radius:999px; transition:width .35s ease;}
+.tips-box{margin-top:16px; background:var(--warn-soft); color:#8A5F0F; border-radius:var(--radius-s); padding:13px 15px; font-size:13px; display:none;}
+.tips-box.show{display:block;}
+.tips-box ul{margin:6px 0 0; padding-left:18px;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .tips-box{color:#FFD98A;} }
+:root[data-theme="dark"] .tips-box{color:#FFD98A;}
+
+/* PROMPT BOX / BUILDER */
+.promptbox{background:var(--ink); color:#EAF7F4; border-radius:var(--radius-m); padding:16px 18px; font-family:'JetBrains Mono'; font-size:12.8px; line-height:1.65; white-space:pre-wrap; margin:14px 0;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .promptbox{background:#0B0C12; border:1px solid var(--line);} }
+:root[data-theme="dark"] .promptbox{background:#0B0C12; border:1px solid var(--line);}
+.promptbox .lab{display:block; font-family:'Manrope'; font-weight:800; color:#9ADCCB; font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+.copy-btn{margin-top:4px; background:var(--accent); color:#fff; border:none; padding:10px 20px; border-radius:999px; font-weight:800; font-size:13px; cursor:pointer; font-family:'Manrope'; box-shadow:var(--shadow-pop);}
+.copy-msg{font-size:12px; color:var(--good); margin-left:10px; opacity:0; transition:.2s;}
+.copy-msg.show{opacity:1;}
+.builder{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:24px; margin-top:16px; box-shadow:var(--shadow);}
+.builder-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px;}
+.builder-field label{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+.builder-field select{width:100%; padding:10px 11px; border-radius:9px; border:1.5px solid var(--line); background:var(--bg); font-family:'Manrope'; font-weight:600; font-size:13px; color:var(--ink);}
+
+/* PLATFORM HEAD */
+.platform-head{display:flex; align-items:center; gap:16px; margin:6px 0 14px; flex-wrap:wrap;}
+.platform-logo{width:54px; height:54px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; color:#fff; box-shadow:var(--shadow-pop); flex:none; background:var(--accent);}
+.platform-link{font-family:'JetBrains Mono'; font-size:12.5px; color:var(--accent-ink); background:var(--accent-soft); padding:5px 12px; border-radius:999px; text-decoration:none;}
+
+/* SIMULATOR */
+.simulator{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:26px; margin-top:26px; box-shadow:var(--shadow); display:grid; grid-template-columns:1fr 1fr; gap:26px;}
+@media(max-width:760px){.simulator{grid-template-columns:1fr;}}
+.sim-controls .ctrl-row{display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px dashed var(--line); gap:10px;}
+.sim-controls .ctrl-row:last-child{border-bottom:none;}
+.ctrl-label{font-size:13.5px; font-weight:700;}
+.ctrl-label small{display:block; font-weight:500; color:var(--ink-faint); font-size:11.5px;}
+.switch{position:relative; width:44px; height:25px; flex:none;}
+.switch input{opacity:0; width:0; height:0;}
+.slider-tog{position:absolute; inset:0; background:var(--line); border-radius:999px; cursor:pointer; transition:.2s;}
+.slider-tog::before{content:""; position:absolute; width:19px; height:19px; left:3px; top:3px; background:var(--surface); border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+input:checked + .slider-tog{background:var(--accent);}
+input:checked + .slider-tog::before{transform:translateX(19px);}
+.switch input:focus-visible + .slider-tog{outline:2px solid var(--accent); outline-offset:2px;}
+.sim-meter-wrap{margin-top:18px;}
+.sim-meter-label{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--ink-faint); margin-bottom:6px;}
+.sim-meter{height:10px; border-radius:999px; background:var(--line); overflow:hidden;}
+.sim-meter-bar{height:100%; width:10%; border-radius:999px; background:linear-gradient(90deg,var(--bad),var(--warn),var(--good)); transition:width .35s;}
+.preview-box{border-radius:var(--radius-m); min-height:220px; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:14px; color:#fff; font-weight:700; transition:background .4s ease; position:relative; overflow:hidden;}
+.preview-box .preview-emoji{font-size:40px; display:block; margin-bottom:10px;}
+.preview-box .preview-text{font-family:'Manrope'; font-weight:600; font-size:13px; max-width:30ch;}
+
+/* CHECKLIST */
+.checklist{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:24px; margin-top:22px; box-shadow:var(--shadow);}
+.cl-progress{height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin-bottom:16px;}
+.cl-progress-bar{height:100%; width:0%; background:var(--accent); transition:width .3s;}
+.cl-item{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14.5px; cursor:pointer;}
+.cl-item:last-child{border-bottom:none;}
+.cl-box{width:20px; height:20px; border-radius:6px; border:1.5px solid var(--ink-faint); flex:none; display:flex; align-items:center; justify-content:center; font-size:12px; color:transparent;}
+.cl-item.checked .cl-box{background:var(--good); border-color:var(--good); color:#fff;}
+.cl-item.checked span.cl-label{color:var(--ink-faint); text-decoration:line-through;}
+.cl-status{margin-top:14px; font-family:'Unbounded'; font-size:13px; color:var(--accent-ink);}
+
+/* QUIZ */
+.quiz-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:28px; margin-top:26px; box-shadow:var(--shadow);}
+.quiz-progress{display:flex; gap:5px; margin-bottom:20px;}
+.quiz-progress span{flex:1; height:5px; border-radius:999px; background:var(--line);}
+.quiz-progress span.done{background:var(--accent);}
+.quiz-q{font-family:'Unbounded'; font-size:16px; margin-bottom:16px; line-height:1.4;}
+.quiz-opts{display:grid; gap:9px;}
+.qz-btn{text-align:left; padding:12px 15px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-size:14px; font-weight:700; color:var(--ink); box-shadow:var(--shadow-pop); transition:.12s; font-family:'Manrope';}
+.qz-btn:hover{border-color:var(--accent); transform:translateY(1px); box-shadow:0 3px 0 rgba(20,22,30,.14);}
+.qz-btn.correct{background:var(--good-soft); border-color:var(--good); color:#1E7A45;}
+.qz-btn.wrong{background:var(--bad-soft); border-color:var(--bad); color:#B23A4C;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .qz-btn.correct{color:#8CE6BC;} :root:not([data-theme="light"]) .qz-btn.wrong{color:#FFA3AE;} }
+:root[data-theme="dark"] .qz-btn.correct{color:#8CE6BC;}
+:root[data-theme="dark"] .qz-btn.wrong{color:#FFA3AE;}
+.qz-explain{margin-top:14px; background:var(--accent-soft); color:var(--accent-ink); padding:13px 15px; border-radius:var(--radius-s); font-size:13.6px; display:none;}
+.qz-explain.show{display:block;}
+.qz-nav{display:flex; justify-content:flex-end; margin-top:18px;}
+.next-btn{background:var(--accent); color:#fff; border:none; padding:11px 22px; border-radius:999px; font-weight:800; font-size:13.6px; cursor:pointer; font-family:'Manrope'; opacity:.4; pointer-events:none; transition:.2s; box-shadow:var(--shadow-pop);}
+.next-btn.ready{opacity:1; pointer-events:all;}
+.quiz-result{text-align:center; padding:20px 0;}
+.quiz-result .score{font-family:'Unbounded'; font-size:50px; color:var(--accent-ink);}
+.restart-btn{margin-top:16px; background:var(--pink); color:#fff; border:none; padding:11px 24px; border-radius:999px; font-weight:800; font-size:13.6px; cursor:pointer; font-family:'Manrope'; box-shadow:var(--shadow-pop);}
+
+/* THINK */
+.think-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:26px;}
+.think-card{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--tc-color,var(--accent)); border-radius:var(--radius-m); padding:18px 20px; box-shadow:var(--shadow); font-size:14.5px; color:var(--ink);}
+.think-card .think-num{font-family:'Unbounded'; font-size:13px; color:var(--tc-color,var(--accent)); margin-bottom:6px; display:block;}
+
+/* GLOSSARY + CHEAT + TABLE */
+.gloss-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:22px;}
+.gloss-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:17px 18px; box-shadow:var(--shadow);}
+.gloss-card h4{font-size:14px; font-family:'JetBrains Mono'; color:var(--accent-ink); margin-bottom:6px;}
+.gloss-card p{font-size:13.3px; color:var(--ink-soft); margin:0;}
+.cheat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:20px;}
+.cheat-item{border-radius:var(--radius-m); padding:16px 10px; text-align:center; font-weight:800; font-size:12.5px; color:#fff; box-shadow:var(--shadow-pop);}
+.table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+table.crit{width:100%; border-collapse:collapse; margin-top:22px; font-size:13.6px; background:var(--surface); border-radius:var(--radius-m); overflow:hidden; box-shadow:var(--shadow);}
+table.crit th{background:var(--accent); color:#fff; text-align:left; padding:11px 14px; font-family:'Unbounded'; font-size:12px; font-weight:600;}
+table.crit td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top;}
+table.crit tr:last-child td{border-bottom:none;}
+
+/* SCENE (ObjectRemover) */
+.scene-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:22px; margin-top:26px; box-shadow:var(--shadow);}
+.scene-svg{width:100%; height:auto; display:block; border-radius:var(--radius-m); background:#CFE8FF;}
+.obj{cursor:pointer; transition:opacity .6s ease, transform .6s ease;}
+.obj .mask{fill:#F2495C; opacity:0; transition:opacity .2s;}
+.obj path.mask{fill:none;}
+.obj.sel .mask{opacity:.55;}
+.obj:hover .mask{opacity:.28;}
+.obj.sel:hover .mask{opacity:.55;}
+.obj.gone{opacity:0; pointer-events:none;}
+.obj text{font-size:46px; text-anchor:middle; dominant-baseline:central;}
+.scene-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px;}
+.btn{border:none; cursor:pointer; padding:11px 20px; border-radius:999px; font-weight:800; font-size:13.4px; font-family:'Manrope'; color:#fff; background:var(--accent); box-shadow:var(--shadow-pop);}
+.btn.alt{background:var(--ink-faint);}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.scene-status{font-size:13.6px; color:var(--ink-soft); font-weight:700; flex:1; min-width:200px;}
+
+/* CHOOSER */
+.chooser{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:26px;}
+@media(max-width:760px){.chooser{grid-template-columns:1fr;}}
+.choose-list{display:grid; gap:9px;}
+.choose-btn{text-align:left; padding:12px 15px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-size:14px; font-weight:700; color:var(--ink); font-family:'Manrope'; box-shadow:var(--shadow-pop);}
+.choose-btn.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+.choose-out{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); padding:24px; box-shadow:var(--shadow); min-height:200px;}
+.choose-out h4{font-size:16px;}
+.tool-tag{display:inline-block; font-family:'JetBrains Mono'; font-size:12px; font-weight:700; padding:4px 11px; border-radius:999px; color:#fff; margin:0 6px 6px 0;}
+
+footer{padding:40px 0 50px; text-align:center;}
+footer p{color:var(--ink-faint); font-size:13px; max-width:54ch; margin:0 auto;}
+footer .heart{color:var(--accent);}
+@media(max-width:640px){
+  .simulator{padding:20px;}
+  table.crit td, table.crit th{padding:9px 10px; font-size:12.5px;}
+}
+
+/* ===== LESSON 10 EXTRAS ===== */
+.photo-frame{background:#fff; padding:10px; border-radius:6px; box-shadow:0 2px 0 rgba(20,22,30,.08), 0 12px 28px rgba(20,22,30,.14);}
+.photo-inner{overflow:hidden; background:#fff; border-radius:2px;}
+.photo-frame.checker .photo-inner{background-color:#fff; background-image:conic-gradient(#D9DBE6 25%, #fff 0 50%, #D9DBE6 0 75%, #fff 0); background-size:20px 20px;}
+.photo-svg{display:block; width:100%; height:auto; transition:filter .55s ease;}
+.photo-cap{margin-top:10px; font-size:12.5px; color:var(--ink-faint); text-align:center; font-weight:700;}
+.lab-btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+.lab-msg{margin-top:14px; background:var(--accent-soft); color:var(--accent-ink); border-radius:var(--radius-s); padding:12px 15px; font-size:13.4px; font-weight:600;}
+.ctrl-label small b{color:var(--accent-ink);}
+.txt-in{width:100%; padding:10px 12px; border-radius:9px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); font-family:'Manrope'; font-size:14px; font-weight:600;}
+.txt-in:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.field-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:14px;}
+.field-grid label{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+.prob-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-bottom:18px;}
+.prob{display:flex; gap:10px; align-items:center; text-align:left; padding:12px 14px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:13.6px; color:var(--ink); box-shadow:var(--shadow-pop); transition:.12s;}
+.prob .pi{font-size:19px;}
+.prob.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+.pipe{display:grid; gap:10px; margin-top:6px;}
+.pipe-step{display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--ps-color,var(--accent)); border-radius:var(--radius-m); padding:14px 16px; box-shadow:var(--shadow);}
+.pipe-num{flex:none; width:34px; height:34px; border-radius:50%; background:var(--ps-color,var(--accent)); color:#fff; font-family:'Unbounded'; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-pop);}
+.pipe-title{font-weight:800; font-size:14.5px; margin-bottom:4px;}
+.pipe-tip{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+.pipe-note{margin-top:14px; font-size:13px; color:var(--ink-soft);}
+.tool-tag.sm{font-size:11.5px; padding:3px 10px;}
+
+
+/* ===== LESSON 11 EXTRAS ===== */
+.pcard-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:18px;}
+.pcard{background:var(--surface); border:1px solid var(--line); border-top:5px solid var(--pc-color,var(--accent)); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow);}
+.pcard h4{font-size:14.5px; margin-bottom:8px;}
+.pcard .promptbox{font-size:12.2px; margin-bottom:8px; white-space:pre-wrap;}
+.pcard .pc-note{font-size:12.6px; color:var(--ink-soft); margin-top:6px;}
+.pcard .copy-btn{padding:7px 15px; font-size:12px;}
+.meter{height:12px; border-radius:999px; background:var(--line); overflow:hidden; margin:6px 0 4px;}
+.meter>i{display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .3s;}
+.meter-lab{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:12px;}
+.ed-wrap{display:grid; grid-template-columns:1.1fr 1fr; gap:22px; align-items:start;}
+@media(max-width:760px){.ed-wrap{grid-template-columns:1fr;}}
+.ed-btns{display:grid; gap:9px;}
+.ed-btn{text-align:left; padding:11px 14px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--surface); cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:13.4px; color:var(--ink); box-shadow:var(--shadow-pop); transition:.12s;}
+.ed-btn.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+.ed-btn.bad{border-style:dashed;}
+.ed-svg{display:block; width:100%; height:auto; transition:filter .5s ease;}
+.seg{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+.seg button{padding:9px 16px; border-radius:999px; border:2px solid var(--line); background:var(--surface); font-family:'Manrope'; font-weight:800; font-size:13px; color:var(--ink); cursor:pointer;}
+.seg button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.json-det{display:grid; gap:14px; margin-top:16px;}
+.jd-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow);}
+.jd-card .promptbox{margin-bottom:10px; white-space:pre-wrap;}
+.jd-opts{display:grid; gap:8px;}
+.jd-opts button{text-align:left; padding:10px 13px; border-radius:var(--radius-s); border:2px solid var(--line); background:var(--bg); cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:13.4px; color:var(--ink);}
+.jd-opts button.correct{border-color:var(--good); background:var(--good-soft); color:var(--ink);}
+.jd-opts button.wrong{border-color:var(--bad); background:var(--bad-soft); color:var(--ink);}
+.jd-msg{font-size:13px; margin-top:8px; color:var(--ink-soft); display:none;}
+.jd-msg.show{display:block;}
+.syn-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:18px 0;}
+.syn{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px; box-shadow:var(--shadow);}
+.syn code{display:inline-block; font-family:'JetBrains Mono'; font-size:15px; font-weight:700; background:var(--accent-soft); color:var(--accent-ink); padding:2px 10px; border-radius:8px; margin-bottom:6px;}
+.syn p{margin:0; font-size:13px; color:var(--ink-soft);}
+.tool-tag.sm{font-size:11.5px; padding:3px 10px;}
+
+
+.simulator.ed{display:block;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .block{--accent-soft:color-mix(in srgb,var(--accent) 20%,var(--surface));}
+}
+:root[data-theme="dark"] .block{--accent-soft:color-mix(in srgb,var(--accent) 20%,var(--surface));}
+/* ===== Урок 12: нові компоненти ===== */
+.shot-wrap{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:start; margin-top:18px;}
+@media (max-width:760px){ .shot-wrap{grid-template-columns:1fr;} }
+.shot-frame{background:#fff; border:4px solid #20222E; border-radius:6px; box-shadow:6px 6px 0 rgba(32,34,46,.9); overflow:hidden;}
+.shot-frame svg{display:block; width:100%; height:auto;}
+.shot-info{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow);}
+.shot-info h4{font-size:15px; margin-bottom:6px; color:var(--accent-ink);}
+.shot-info p{font-size:14px; color:var(--ink-soft); margin:0 0 8px;}
+.lay-wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; margin-top:18px;}
+@media (max-width:760px){ .lay-wrap{grid-template-columns:1fr;} }
+.lay-stage{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:12px; box-shadow:var(--shadow);}
+.lay-stage svg{display:block; width:100%; height:auto;}
+.lay-paper{fill:#fff; stroke:#C9CCD9; stroke-width:1.5;}
+.lay-panel{fill:var(--accent-soft); stroke:var(--accent); stroke-width:2;}
+.lay-num{font-family:'Unbounded',sans-serif; font-size:15px; font-weight:700; fill:var(--accent-ink);}
+:root[data-theme="dark"] .lay-paper{fill:#262A38; stroke:#3A3F52;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .lay-paper{fill:#262A38; stroke:#3A3F52;} }
+.order-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:14px 0;}
+@media (max-width:640px){ .order-row{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.ord-card{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 10px; text-align:center; font-size:13.5px; font-weight:700; cursor:pointer; color:var(--ink); font-family:'Manrope'; transition:transform .12s, border-color .12s;}
+.ord-card:hover{transform:translateY(-2px); border-color:var(--accent);}
+.ord-card .em{display:block; font-size:34px; margin-bottom:4px;}
+.ord-card.used{opacity:.35; pointer-events:none;}
+.ord-slot{min-height:92px; border:2px dashed var(--accent); border-radius:var(--radius-m); background:var(--accent-soft); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; color:var(--accent-ink); padding:8px; text-align:center;}
+.ord-slot .n{font-family:'Unbounded'; font-size:16px; margin-bottom:2px;}
+.ord-slot.ok{border-style:solid; border-color:var(--good); background:var(--good-soft); color:#1E7A45;}
+.ord-slot.no{border-style:solid; border-color:var(--bad); background:var(--bad-soft); color:#B23A4C;}
+.sb-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:16px 18px; box-shadow:var(--shadow); margin-top:14px;}
+.tri{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:22px 0;}
+.tri-card{border-radius:var(--radius-m); padding:16px 18px; border:2px solid var(--tri,var(--accent)); background:var(--surface); box-shadow:var(--shadow);}
+.tri-card .tri-n{display:inline-block; font-family:'Unbounded'; font-size:12px; color:#fff; background:var(--tri,var(--accent)); border-radius:999px; padding:3px 12px; margin-bottom:8px;}
+.tri-card h4{font-size:15px; margin-bottom:6px;}
+.tri-card p{font-size:13.5px; color:var(--ink-soft); margin:0;}
+.vs{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:18px 0;}
+.vs .promptbox{white-space:pre-wrap; margin:0;}
+.vs-tag{display:inline-block; font-size:12px; font-weight:800; padding:3px 12px; border-radius:999px; margin-bottom:8px; color:#fff;}
+.type-ico{font-size:28px;}
+/* ===== Урок 13: нові компоненти ===== */
+textarea.txt-in{min-height:120px; resize:vertical; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.5;}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 14px;}
+.chip-t{padding:7px 13px; border-radius:999px; border:2px solid var(--line); background:var(--surface); color:var(--ink); font-family:'Manrope'; font-weight:700; font-size:13px; cursor:pointer; transition:transform .1s;}
+.chip-t:hover{transform:translateY(-1px); border-color:var(--accent);}
+.chip-t.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.cat-title{font-size:12px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em; margin-top:12px;}
+.warnbox{background:var(--warn-soft); color:#8A5F0F; border-radius:var(--radius-s); padding:10px 14px; font-size:13.5px; font-weight:700; margin:10px 0; display:none;}
+.warnbox.show{display:block;}
+:root[data-theme="dark"] .warnbox{color:#FFD98A;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .warnbox{color:#FFD98A;} }
+.sound-wrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:18px; box-shadow:var(--shadow); margin-top:16px;}
+.eq{display:flex; align-items:flex-end; gap:5px; height:70px; margin:14px 0;}
+.eq i{flex:1; background:var(--accent); border-radius:4px 4px 0 0; height:8%; transition:height .08s;}
+.rng{width:100%; accent-color:var(--accent);}
+.mock{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:18px; box-shadow:var(--shadow);}
+.mock h4{font-size:14px; margin-bottom:10px;}
+.mock .row{margin-bottom:12px;}
+.mock label{display:block; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; margin-bottom:6px;}
+.tog{display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px; cursor:pointer;}
+.score-list{margin:10px 0 0; padding:0; list-style:none; font-size:13.5px;}
+.score-list li{padding:5px 0 5px 28px; position:relative; color:var(--ink-soft);}
+.score-list li::before{content:"○"; position:absolute; left:4px; color:var(--ink-faint);}
+.score-list li.ok{color:var(--ink);} .score-list li.ok::before{content:"✔"; color:var(--good);}
+.song-sheet{white-space:pre-wrap;}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">🎵 Цифрова лабораторія AI</div>
+    <div class="navlinks" id="navlinks">
+      <a href="#bezpeka">Безпека</a>
+      <a href="#muzyka">Генерація музики</a>
+      <a href="#suno">Suno</a>
+      <a href="#ace">ACE Music AI</a>
+      <a href="#tegy">Теги стилів</a>
+      <a href="#tvorcha">Різдвяний хіт</a>
+      <a href="#quiz">Перевір себе</a>
+      <a href="#dovidnyk">Довідник</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <svg class="hero-net" viewBox="0 0 300 260" fill="none" aria-hidden="true">
+    <g stroke="#12B3A0" stroke-width="3" opacity=".6" stroke-linecap="round">
+      <path d="M40 200 V80 L150 55 V175"/><path d="M150 100 L250 78 V150"/>
+    </g>
+    <circle cx="30" cy="200" r="14" fill="#EC4899"/><circle cx="140" cy="175" r="14" fill="#1E88E5"/><circle cx="240" cy="150" r="14" fill="#FFB020"/>
+    <circle cx="60" cy="40" r="6" fill="#22B573"/><circle cx="220" cy="30" r="5" fill="#8B5CF6"/><circle cx="270" cy="210" r="5" fill="#F2495C"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-eyebrow"><span class="dot"></span>Курс «Цифрова лабораторія AI» · Урок 13</div>
+    <h1>Використання AI при роботі з аудіо: наш різдвяний хіт</h1>
+    <p class="lede">Сьогодні ти станеш композитором і продюсером: дізнаєшся, як ШІ створює музику, навчишся складати текст пісні, теги стилів і структуру, познайомишся з Suno та ACE Music AI і підготуєш власний різдвяний хіт.</p>
+    <div class="chiplist">
+      <div class="chip" style="--chip-color:#12B3A0;"><span class="chip-ico">🎼</span> Генерація музики</div>
+      <div class="chip" style="--chip-color:#FF7A2F;"><span class="chip-ico">🎤</span> Suno</div>
+      <div class="chip" style="--chip-color:#1E88E5;"><span class="chip-ico">🎹</span> ACE Music AI</div>
+      <div class="chip" style="--chip-color:#8B5CF6;"><span class="chip-ico">🏷️</span> Теги стилів</div>
+      <div class="chip" style="--chip-color:#F2495C;"><span class="chip-ico">🎄</span> Різдвяний хіт</div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= BEZPEKA ================= -->
+<section class="block c-red" id="bezpeka">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🛡️</span><span class="label">СПОЧАТКУ БЕЗПЕКА</span></div>
+    <h2>Правила композитора: музика теж має правила</h2>
+    <p class="intro">Створення музики з ШІ — це не лише весело, а й відповідальність: у піснях є голоси, авторські права й особисті дані.</p>
+    <div class="callout bad">👨‍👩‍👧 <b>Вік і акаунти — найважливіше.</b> За умовами Suno, сервіс призначений для користувачів від 13 років, а до 18 потрібна згода батьків; дітям до 13 років користуватися Suno не дозволено. Тому на цьому уроці <b>ти пишеш текст, теги й структуру</b>, а генерацію у відповідних сервісах виконує <b>дорослий</b>, який перевірив умови користування. Умови ACE Music AI та їхні вікові правила я не зміг перевірити, тож дорослий читає їх перед уроком. Усі ліміти змінюються.</div>
+    <div class="checklist">
+      <div class="cl-progress"><div class="cl-progress-bar" id="safeBar"></div></div>
+      <div id="safeList"></div>
+      <div class="cl-status" id="safeStatus">Прочитай усі правила — і отримаєш значок «Безпечний композитор» 🏅</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MUZYKA ================= -->
+<section class="block c-teal" id="muzyka">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🎼</span><span class="label">ТЕМА 1</span></div>
+    <h2>Генерація музики: як ШІ «складає» пісні</h2>
+    <p class="intro">Музичний ШІ — це програма, яка вивчила дуже багато звуків і навчилася створювати нові за твоїм описом. Ти кажеш словами або текстом пісні, <b>що саме хочеш</b>, а вона перетворює це на звук. Уяви шеф-кухаря: ти пишеш замовлення, а він готує страву. Чим точніше замовлення, тим смачніше результат.</p>
+
+    <h3 style="font-size:18px; margin-top:26px;">🧩 З чого складається пісня</h3>
+    <p class="intro">Натисни на кульку — побачиш, що це і як про це сказати ШІ.</p>
+    <div class="mindmap-wrap">
+      <svg class="mindmap-svg" viewBox="0 0 800 560" aria-label="Складники пісні">
+        <g id="songLines"></g>
+        <g class="mm-node mm-hub" transform="translate(400,280)"><circle r="58"/><text text-anchor="middle" dy="-4">ПІСНЯ</text><text text-anchor="middle" dy="14">ЗІ ШІ</text></g>
+        <g id="songNodes"></g>
+      </svg>
+    </div>
+    <div class="rule-detail" id="songDetail"></div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🔊 Лабораторія звуку: послухай, як змінюється настрій</h3>
+    <p class="intro">Це маленький синтезатор у твоєму браузері, а не ШІ. Він грає коротку оригінальну мелодію. Змінюй темп, лад та інструмент — і почуєш, чому в промпті пишуть про «настрій» і «темп».</p>
+    <div class="sound-wrap">
+      <div class="builder-grid">
+        <div class="builder-field"><label for="sndTempo">Темп: <b id="sndBpm">100</b> ударів на хвилину</label><input class="rng" id="sndTempo" type="range" min="60" max="160" value="100"></div>
+        <div class="builder-field"><label for="sndMode">Лад (настрій)</label><select id="sndMode"><option value="maj">Мажор: світлий, радісний</option><option value="min">Мінор: задумливий, ліричний</option></select></div>
+        <div class="builder-field"><label for="sndInst">Інструмент</label><select id="sndInst"><option value="triangle">Дзвіночки / келих</option><option value="sine">М'яка флейта</option><option value="square">Ретро-синтезатор</option></select></div>
+      </div>
+      <div class="eq" id="sndEq"></div>
+      <button class="copy-btn" id="sndPlay">▶ Грати</button> <button class="copy-btn" id="sndStop" style="background:var(--ink-soft);">■ Стоп</button>
+      <div class="lab-msg" id="sndMsg" style="margin-top:10px;">Спробуй швидкий мажор і повільний мінор — відчуй різницю.</div>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:34px;">⚖️ Що вміє ШІ, а що ні</h3>
+    <div class="vs">
+      <div class="callout good" style="margin:0;"><b>Уміє:</b> швидко робити мелодію й аранжування; співати твій текст різними голосами; пропонувати кілька варіантів однієї пісні; допомагати з римами й ідеями.</div>
+      <div class="callout bad" style="margin:0;"><b>Помиляється:</b> у вимові складних слів (особливо в українській), у довжині й ритмі рядків, може ігнорувати частину побажань; різні спроби дають різний результат.</div>
+    </div>
+    <div class="callout pink">⚖️ <b>Чесна гра.</b> Не вказуй імен справжніх співаків і не проси «голос як у зірки». Не використовуй чужих текстів пісень і чужих голосів. Свою роботу підписуй: «створено за допомогою ШІ».</div>
+  </div>
+</section>
+
+<!-- ================= SUNO ================= -->
+<section class="block c-orange" id="suno">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🎤</span><span class="label">ТЕМА 2</span></div>
+    <h2>Suno: від тексту до пісні</h2>
+    <div class="platform-head">
+      <div class="platform-logo" style="background:#FF7A2F;">🎤</div>
+      <div><b>Suno</b> — сервіс, що створює пісню з голосом і музикою за твоїм текстом та описом стилю. Результатом є готова композиція, яку можна прослухати, порівняти кілька версій і поділитися посиланням.</div>
+    </div>
+    <div class="callout warn">📊 <b>Умови (на момент підготовки уроку):</b> мінімальний вік — 13 років, до 18 потрібна згода батьків; безкоштовний план давав приблизно 50 кредитів на день (близько десяти пісень), але лише для особистого використання без заробітку, з поділом через посилання. Нові умови Suno змінилися в 2026 році, тож дорослий перевіряє поточні правила й ліміти на suno.com.</div>
+
+    <h3 style="font-size:18px; margin-top:26px;">🪜 Сім кроків роботи в Suno</h3>
+    <div class="rule-grid" id="sunoSteps"></div>
+
+    <h3 style="font-size:18px; margin-top:32px;">🎛️ Тренажер «Перед тим як натиснути Create»</h3>
+    <p class="intro">Це макет, схожий на форму створення пісні. Заповни поля — і ми перевіримо, чи готовий твій запит. Він нічого не генерує: це підготовка.</p>
+    <div class="mock">
+      <h4>🎵 Custom (власна пісня)</h4>
+      <div class="row"><label for="mkLyrics">Lyrics (текст з тегами структури)</label><textarea class="txt-in" id="mkLyrics" placeholder="[Verse 1]&#10;Сніжинки танцюють над містом...&#10;[Chorus]&#10;Різдво, Різдво, світло в вікні..."></textarea></div>
+      <div class="row"><label for="mkStyle">Style of Music (стилі через кому)</label><input class="txt-in" id="mkStyle" type="text" placeholder="christmas pop, sleigh bells, warm, cozy, female vocals, 110 bpm"></div>
+      <div class="row"><label for="mkTitle">Title (назва)</label><input class="txt-in" id="mkTitle" type="text" placeholder="Різдвяне світло"></div>
+      <div class="row"><label class="tog"><input type="checkbox" id="mkInst"> Instrumental (без співу)</label></div>
+      <div class="meter"><i id="mkMeter"></i></div>
+      <div class="meter-lab" id="mkLab"></div>
+      <ul class="score-list" id="mkScore"></ul>
+    </div>
+    <div class="callout violet">💡 <b>Порада:</b> пиши коротко й просто. ШІ краще «співає» прості фрази, ніж довгі й складні. Якщо його вразила «поетична» фраза в полі стилю, він може заспівати її. Тож стиль — це лише слова-теги, а не вірші.</div>
+  </div>
+</section>
+
+<!-- ================= ACE ================= -->
+<section class="block c-blue" id="ace">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🎹</span><span class="label">ТЕМА 3</span></div>
+    <h2>ACE Music AI: відкритий музичний помічник</h2>
+    <div class="platform-head">
+      <div class="platform-logo" style="background:#1E88E5;">🎹</div>
+      <div><b>ACE Music AI</b> — онлайн-сервіс на основі відкритої моделі <b>ACE-Step</b>, розробленої ACE Studio й StepFun. Розробники пишуть, що модель створює до 4 хвилин музики за секунди й дає змінювати вже готові треки.</div>
+    </div>
+    <div class="callout warn">⚠️ <b>Що перевірити дорослому:</b> сторінки acemusic.ai я не зміг відкрити, тому вікових правил, лімітів і назв кнопок не знаю. Читайте умови сервісу перед роботою. Інтерфейс може відрізнятися від опису нижче.</div>
+
+    <h3 style="font-size:18px; margin-top:26px;">🔍 Що відомо про модель ACE-Step</h3>
+    <div class="whale-grid" id="aceFeat"></div>
+
+    <h3 style="font-size:18px; margin-top:30px;">⚔️ Suno чи ACE: порівняння</h3>
+    <div class="table-scroll"><table class="crit">
+      <tr><th></th><th>Suno</th><th>ACE Music AI (ACE-Step)</th></tr>
+      <tr><td>Хто це</td><td>Комерційний сервіс</td><td>Онлайн-сервіс на відкритій моделі; модель можна запускати й локально на потужному комп'ютері</td></tr>
+      <tr><td>Вік</td><td>13+, до 18 — з дозволу батьків</td><td>Потрібно перевірити в умовах сервісу</td></tr>
+      <tr><td>Як керувати</td><td>Текст із тегами структури та окреме поле стилю</td><td>Теги стилю через кому й текст зі структурою</td></tr>
+      <tr><td>Безкоштовно</td><td>Щоденні кредити (за даними на час підготовки), без заробітку</td><td>Розробники пишуть про безкоштовний доступ; умови перевірити</td></tr>
+      <tr><td>Особливості</td><td>Кілька версій пісні, зручне поширення за посиланням</td><td>Заявлені правки: «retake», «repaint» та зміна тексту в готовому треку</td></tr>
+      <tr><td>Слабкі місця</td><td>Вимова нерідних слів, не завжди слухається побажань</td><td>Автори називають слабкими місця багатомовних текстів і грубуватий вокал; результат залежить від випадкових параметрів</td></tr>
+    </table></div>
+    <p style="font-size:12.5px; color:var(--ink-faint); margin-top:12px;">Дані для ACE взято зі сторінки проєкту ACE-Step та описів моделі; для онлайн-сервісу вони можуть відрізнятися.</p>
+
+    <h3 style="font-size:18px; margin-top:30px;">🧭 Який помічник мені потрібен?</h3>
+    <div class="chooser">
+      <div class="choose-list" id="aceChooseList"></div>
+      <div class="choose-out" id="aceChooseOut"><p style="color:var(--ink-faint);">👈 Обери задачу зі списку</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEGY ================= -->
+<section class="block c-purple" id="tegy">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🏷️</span><span class="label">ТЕМА 4</span></div>
+    <h2>Теги музичних стилів: слова, які розуміє ШІ</h2>
+    <p class="intro"><b>Тег</b> — це коротке слово чи фраза, яка описує звучання: жанр, настрій, інструменти, голос. Теги пишуть через кому в полі стилю. Ще бувають <b>теги структури</b> у квадратних дужках у тексті: вони показують, де куплет, а де приспів.</p>
+
+    <h3 style="font-size:18px; margin-top:22px;">🧪 Змішувач тегів</h3>
+    <p class="intro">Обери <b>від 3 до 6 тегів</b>. Змішувач підкаже, якщо вони суперечать один одному (наприклад, «повільний» і «швидкий»).</p>
+    <div class="builder">
+      <div id="tagCats"></div>
+      <div class="warnbox" id="tagWarn"></div>
+      <div class="meter"><i id="tagMeter"></i></div>
+      <div class="meter-lab" id="tagLab"></div>
+      <div class="promptbox" id="tagOut"></div>
+      <button class="copy-btn" id="tagCopy">📋 Скопіювати стиль</button> <button class="copy-btn" id="tagClear" style="background:var(--ink-soft);">↺ Очистити</button><span class="copy-msg" id="tagMsg">Скопійовано!</span>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🧱 Каркас пісні: теги структури</h3>
+    <p class="intro">Натискай секції — і вони додаються до каркаса. Класична пісня: вступ, куплет, приспів, куплет, приспів, місток, фінальний приспів, кінцівка.</p>
+    <div class="chips" id="structChips"></div>
+    <div class="promptbox" id="structOut"></div>
+    <button class="copy-btn" id="structCopy">📋 Скопіювати каркас</button> <button class="copy-btn" id="structClassic" style="background:var(--teal);">⭐ Класичний каркас</button> <button class="copy-btn" id="structClear" style="background:var(--ink-soft);">↺ Очистити</button><span class="copy-msg" id="structMsg">Скопійовано!</span>
+
+    <h3 style="font-size:18px; margin-top:34px;">📖 Довідник тегів</h3>
+    <div class="table-scroll"><table class="crit">
+      <tr><th>Тип</th><th>Приклади</th><th>Де писати</th></tr>
+      <tr><td>Структура</td><td>[Intro] [Verse 1] [Pre-Chorus] [Chorus] [Bridge] [Final Chorus] [Outro]</td><td>У тексті пісні, перед відповідною частиною</td></tr>
+      <tr><td>Голос</td><td>[Female Vocal] [Male Vocal] [Choir] [Whisper]</td><td>У тексті або в стилі (де працює краще, залежить від сервісу)</td></tr>
+      <tr><td>Жанр і настрій</td><td>christmas pop, folk, lo-fi, warm, cozy, festive</td><td>Поле стилю, через кому</td></tr>
+      <tr><td>Інструменти</td><td>sleigh bells, piano, acoustic guitar, glockenspiel</td><td>Поле стилю</td></tr>
+      <tr><td>Темп</td><td>slow, mid-tempo, upbeat, 100 bpm</td><td>Поле стилю</td></tr>
+    </table></div>
+    <div class="callout violet">💡 Теги англійською зазвичай працюють надійніше, ніж українською, а текст пісні можна писати українською. Структурні теги, схоже, не є «жорсткими перемикачами»: це підказки, які ШІ враховує не завжди.</div>
+  </div>
+</section>
+
+<!-- ================= TVORCHA ================= -->
+<section class="block c-pink" id="tvorcha">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🎄</span><span class="label">ТЕМА 5 · САМОСТІЙНА РОБОТА</span></div>
+    <h2>Створи власний різдвяний хіт</h2>
+    <p class="intro">Твоє завдання: придумати й повністю підготувати <b>власну різдвяну пісню</b>: назву, текст зі структурою, теги стилю й ідею обкладинки. Після цього дорослий допоможе згенерувати її в сервісі, а ти оціниш результат і вибереш найкращу версію.</p>
+    <div class="tri">
+      <div class="tri-card" style="--tri:#EC4899;"><span class="tri-n">ТЕКСТ</span><h4>Твоя історія</h4><p>Приспів (2–4 рядки) і 1–2 куплети. Простими словами, без чужих рядків.</p></div>
+      <div class="tri-card" style="--tri:#8B5CF6;"><span class="tri-n">СТИЛЬ</span><h4>3–6 тегів</h4><p>Жанр, настрій, інструменти, голос і темп, зібрані без суперечностей.</p></div>
+      <div class="tri-card" style="--tri:#22B573;"><span class="tri-n">ХІТ</span><h4>Паспорт і підпис</h4><p>Назва, обкладинка, версії пісні й підпис «створено за допомогою ШІ».</p></div>
+    </div>
+
+    <h3 style="font-size:18px;">🛣️ Сім кроків до хіта</h3>
+    <div class="rule-grid" id="hitSteps"></div>
+
+    <h3 style="margin-top:34px; font-size:18px;">🎙️ Студія хіта</h3>
+    <p class="intro">Заповни поля — і Студія складе картку твого хіта: назву, текст із тегами, рядок стилю й готовий запит до ШІ-помічника для римування.</p>
+    <div class="builder">
+      <div class="builder-grid" id="hitGrid"></div>
+      <div class="meter"><i id="hitMeter"></i></div>
+      <div class="meter-lab" id="hitLab"></div>
+      <div class="promptbox song-sheet" id="hitLyrics"></div>
+      <div class="promptbox" id="hitStyle" style="margin-top:12px;"></div>
+      <button class="copy-btn" id="hitCopyLyrics">📋 Скопіювати текст</button>
+      <button class="copy-btn" id="hitCopyStyle" style="background:var(--teal);">📋 Скопіювати стиль</button>
+      <button class="copy-btn" id="hitCopyHelp" style="background:var(--violet);">📋 Запит для помічника з римами</button><span class="copy-msg" id="hitMsg">Скопійовано!</span>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:34px;">✅ Чек-лист хіта</h3>
+    <div class="checklist">
+      <div class="cl-progress"><div class="cl-progress-bar" id="hitBar"></div></div>
+      <div id="hitList"></div>
+      <div class="cl-status" id="hitStatus"></div>
+    </div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🆘 Якщо щось не виходить</h3>
+    <div class="rule-grid" id="helpGrid"></div>
+
+    <h3 style="font-size:18px; margin-top:34px;">🏆 Самооцінювання</h3>
+    <div class="table-scroll"><table class="crit">
+      <tr><th>Критерій</th><th>0</th><th>1</th><th>2</th></tr>
+      <tr><td>Власна ідея й історія в тексті</td><td>скопійовано чи немає</td><td>є, але збірна</td><td>чітка й авторська</td></tr>
+      <tr><td>Структура: куплет, приспів, місток чи кінцівка</td><td>без структури</td><td>частково</td><td>повна</td></tr>
+      <tr><td>Теги стилю без суперечностей (3–6)</td><td>нема або суперечать</td><td>трохи забагато чи мало</td><td>чіткі й узгоджені</td></tr>
+      <tr><td>Безпека: без реальних імен, голосів і чужих текстів</td><td>є порушення</td><td>є сумніви</td><td>усе чисто</td></tr>
+      <tr><td>Паспорт хіта, обкладинка й підпис «створено ШІ»</td><td>нічого</td><td>частково</td><td>усе є</td></tr>
+      <tr><td>Разом</td><td colspan="3">10 балів</td></tr>
+    </table></div>
+    <div class="callout pink">🎄 <b>Різдвяний концерт класу:</b> наприкінці прослухайте найкращі хіти (або прочитайте тексти вголос), розкажіть, який стиль ви обрали й що змінили після першої версії.</div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="block c-purple" id="quiz">
+  <div class="wrap">
+    <div class="kicker"><span class="num">🏆</span><span class="label">ПЕРЕВІР СЕБЕ</span></div>
+    <h2>Контрольні питання</h2>
+    <p class="intro">Вісім запитань за матеріалом уроку. Обери відповідь — і одразу дізнаєшся, чи правильно.</p>
+    <div class="quiz-card">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOVIDNYK ================= -->
+<section class="block c-yellow" id="dovidnyk">
+  <div class="wrap">
+    <div class="kicker"><span class="num">📚</span><span class="label">ДОВІДНИК</span></div>
+    <h2>Довідкові матеріали</h2>
+    <h3 style="font-size:18px;">Глосарій</h3>
+    <div class="gloss-grid" id="glossGrid"></div>
+    <h3 style="margin-top:36px; font-size:18px;">Шпаргалка: хороший запит для пісні</h3>
+    <div class="cheat-grid" id="cheatGrid"></div>
+    <h3 style="margin-top:36px; font-size:18px;">Структура пісні на 2–3 хвилини</h3>
+    <div class="table-scroll"><table class="crit">
+      <tr><th>Частина</th><th>Що відбувається</th><th>Порада</th></tr>
+      <tr><td>[Intro]</td><td>Короткий вступ без слів чи з одним рядком</td><td>Додай дзвіночки чи піаніно</td></tr>
+      <tr><td>[Verse 1]</td><td>Куплет: розповідь, 4 рядки</td><td>Покажи, де, коли й хто</td></tr>
+      <tr><td>[Chorus]</td><td>Приспів: головна думка, легко повторити</td><td>Короткі рядки, яскраве слово-«хук»</td></tr>
+      <tr><td>[Verse 2]</td><td>Другий куплет: розвиток</td><td>Нова деталь, а не повтор</td></tr>
+      <tr><td>[Bridge]</td><td>Місток: контраст і зміна</td><td>Повільніше й тихіше</td></tr>
+      <tr><td>[Final Chorus]</td><td>Останній приспів</td><td>Можна змінити один рядок</td></tr>
+      <tr><td>[Outro]</td><td>Кінцівка</td><td>Повтори хук і зроби тихіше</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<footer>
+  <p>Курс «Цифрова лабораторія AI» · STEAM-HUB · Урок 13 <span class="heart">🎄</span><br>Слова, ідея й настрій — твої. Мелодію допомагає зіграти ШІ.</p>
+</footer>
+
+<script>
+
+/* ---------- NAV ---------- */
+const sectionIds = ["bezpeka","muzyka","suno","ace","tegy","tvorcha","quiz","dovidnyk"];
+const sections = sectionIds.map(id=>document.getElementById(id));
+const navA = document.querySelectorAll(".navlinks a");
+function onScroll(){
+  let cur = sections[0].id;
+  for(const s of sections){ if(window.scrollY + 100 >= s.offsetTop) cur = s.id; }
+  navA.forEach(a=>{
+    const on = a.getAttribute("href")==="#"+cur;
+    a.classList.toggle("active", on);
+    if(on){ const box=a.parentElement.parentElement; const r=a.getBoundingClientRect(), b=box.getBoundingClientRect(); if(r.left<b.left||r.right>b.right){ box.scrollTo({left: box.scrollLeft + (r.left-b.left) - 20, behavior:"smooth"}); } }
+  });
+}
+window.addEventListener("scroll", onScroll); onScroll();
+
+const rainbow = ["#1E88E5","#FF7A2F","#8B5CF6","#12B3A0","#EC4899","#22B573","#FFB020","#F2495C"];
+
+/* ---------- MINDMAP ---------- */
+function buildMindmap(items, linesId, nodesId, detailId){
+  const mmLines = document.getElementById(linesId);
+  const mmNodes = document.getElementById(nodesId);
+  const cx=400, cy=280, R=210, n = items.length;
+  items.forEach((r,i)=>{
+    const angle = (-90 + i*(360/n)) * Math.PI/180;
+    const x = cx + R*Math.cos(angle), y = cy + R*Math.sin(angle);
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",cx); line.setAttribute("y1",cy); line.setAttribute("x2",x); line.setAttribute("y2",y);
+    line.setAttribute("class","mm-line"); mmLines.appendChild(line);
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","mm-node"); g.setAttribute("transform",`translate(${x},${y})`); g.dataset.idx=i;
+    g.setAttribute("tabindex","0"); g.setAttribute("role","button"); g.setAttribute("aria-label", r.title);
+    g.style.setProperty("--mm-color", rainbow[i%rainbow.length]);
+    const shortTitle = r.title.length>14? r.title.slice(0,13)+"…": r.title;
+    g.innerHTML = `<circle r="46"/><text class="mm-icon" text-anchor="middle" dy="-14">${r.icon}</text><text text-anchor="middle" dy="10">${shortTitle}</text>`;
+    const pick = ()=>selectMindNode(items, i, nodesId, detailId, true);
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); }});
+    mmNodes.appendChild(g);
+  });
+}
+function selectMindNode(items, i, nodesId, detailId, scroll){
+  document.querySelectorAll(`#${nodesId} .mm-node`).forEach(n=>n.classList.remove("active"));
+  const g = document.querySelector(`#${nodesId} [data-idx="${i}"]`); if(g) g.classList.add("active");
+  const r = items[i];
+  const rd = document.getElementById(detailId);
+  rd.style.setProperty("--rd-color", rainbow[i%rainbow.length]);
+  rd.innerHTML = `
+    <div class="rule-detail-head"><div class="rd-badge">${r.icon}</div><div class="rd-title">${r.title}</div></div>
+    <div class="rd-body">${r.body}</div>
+    ${r.example? `<div class="rd-example">💡 ${r.example}</div>` : ""}`;
+  if(scroll) rd.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+/* ---------- ACCORDION ---------- */
+function buildStepAccordion(items, gridId){
+  const grid = document.getElementById(gridId);
+  items.forEach((s,i)=>{
+    const card = document.createElement("div"); card.className="rule-card wide";
+    card.style.setProperty("--rc-color", rainbow[i%rainbow.length]);
+    card.innerHTML = `<button class="rc-head" aria-expanded="false"><span class="rc-num">${s.icon}</span><span class="rc-title">${s.title}</span><span class="rc-arrow">▾</span></button>
+    <div class="rc-body"><div class="rc-body-in">${s.body}</div></div>`;
+    const btn = card.querySelector(".rc-head");
+    btn.addEventListener("click", ()=>{ const o = card.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
+    grid.appendChild(card);
+  });
+}
+function buildWhaleGrid(items, gridId){
+  const grid = document.getElementById(gridId);
+  items.forEach((it,i)=>{
+    const c = document.createElement("div"); c.className="whale";
+    c.innerHTML = `<div class="whale-ico" style="background:${rainbow[i%rainbow.length]};">${it.icon}</div><h4>${it.title}</h4><p>${it.body}</p>`;
+    grid.appendChild(c);
+  });
+}
+/* ---------- SAFETY CHECKLIST ---------- */
+function buildChecklist(items, listId, barId, statusId, statusFn){
+  const list = document.getElementById(listId), bar = document.getElementById(barId), status = document.getElementById(statusId);
+  function upd(){
+    const total = list.children.length, n = list.querySelectorAll(".cl-item.checked").length;
+    bar.style.width = (n/total*100)+"%";
+    status.textContent = statusFn(n, total);
+  }
+  items.forEach(label=>{
+    const row = document.createElement("div"); row.className="cl-item"; row.tabIndex=0; row.setAttribute("role","checkbox"); row.setAttribute("aria-checked","false");
+    row.innerHTML = `<div class="cl-box">✓</div><span class="cl-label">${label}</span>`;
+    const t = ()=>{ const on = row.classList.toggle("checked"); row.setAttribute("aria-checked", on); upd(); };
+    row.addEventListener("click", t);
+    row.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); t(); }});
+    list.appendChild(row);
+  });
+  upd();
+}
+
+
+const TC = {G:"#12B3A0", M:"#1E88E5"};
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+async function copyText(t, msgEl){
+  try{ await navigator.clipboard.writeText(t); }catch(e){}
+  if(msgEl){ msgEl.classList.add("show"); setTimeout(()=>msgEl.classList.remove("show"), 2000); }
+}
+
+/* ---------- PROMPT BUILDERS ---------- */
+const OPT = {
+  style:["мультфільм у 3D","акварельний малюнок","комікс із чіткими контурами","олівцевий малюнок","піксель-арт","паперова аплікація"],
+  light:["м'яке денне світло","тепле світло заходу сонця","нічне світло ліхтарів","яскраве сонячне світло","казкове сяйво"],
+  colors:["яскраві й веселі кольори","пастельні кольори","синьо-жовта гама","теплі помаранчеві тони","холодні сині тони"],
+  mood:["радісний","загадковий","спокійний","пригодницький","смішний"],
+  ratio:["1:1 (квадрат)","16:9 (широкий)","9:16 (вертикальний)","4:3"]
+};
+function selHtml(id, label, list, first){
+  return `<div class="builder-field"><label for="${id}">${label}</label><select id="${id}">${first? `<option value="">— не обирати —</option>`:""}${list.map(o=>`<option value="${o}">${o}</option>`).join("")}</select></div>`;
+}
+
+/* ---------- SAFETY ---------- */
+buildChecklist([
+  "Генерацію в Suno чи ACE Music AI виконує <b>дорослий</b> зі своїм акаунтом, який прочитав умови сервісу. Suno не дозволено користувачам до 13 років, тому я сам(а) не реєструюся.",
+  "У тексті немає <b>особистих даних</b>: справжніх прізвищ, адрес, телефонів, назви школи.",
+  "Я не пишу в запиті <b>імен справжніх співаків</b> і не прошу «голос як у…».",
+  "Я не завантажую свій голос чи голоси інших людей і не клонуюю голоси.",
+  "Текст пісні — <b>мій власний</b>: я не копіюю рядків з чужих пісень і колядок з підручника слово в слово.",
+  "Готову пісню я підписую: «створено за допомогою ШІ». Безкоштовні версії зазвичай не можна продавати."
+], "safeList", "safeBar", "safeStatus", (n,t)=> n===t ? "🏅 Значок «Безпечний композитор» твій! Можна творити." : `Прочитано: ${n} з ${t}`);
+
+/* ---------- ANATOMY MINDMAP ---------- */
+const songParts = [
+  {icon:"🎭", title:"Жанр", body:"Жанр — це «родина» музики: поп, фолк, рок, колядка, джаз. Він одразу задає загальне звучання.", example:"christmas pop, folk carol"},
+  {icon:"⏱️", title:"Темп", body:"Темп — швидкість пісні. Повільний — для ніжних, швидкий — для танцювальних.", example:"slow ballad, upbeat, 110 bpm"},
+  {icon:"😊", title:"Настрій", body:"Настрій розповідає, що ми відчуємо: затишок, радість, чарівність чи сум.", example:"warm, cozy, magical, festive"},
+  {icon:"🎹", title:"Інструменти", body:"Кожен інструмент має свій характер: дзвіночки — це Різдво, гітара — затишок, піаніно — ніжність.", example:"sleigh bells, piano, acoustic guitar"},
+  {icon:"🎤", title:"Голос", body:"Хто співає: жіночий, чоловічий, дитячий, хор. Це теж обираємо словами.", example:"female vocals, choir"},
+  {icon:"📝", title:"Текст", body:"Слова пісні — твоя історія. Прості рядки й повтори в приспіві запам'ятовуються краще.", example:"Сніжинки танцюють, у вікні світло..."},
+  {icon:"🧱", title:"Структура", body:"Пісня має частини: вступ, куплет, приспів, місток, кінцівка. Їх позначають тегами в дужках.", example:"[Verse 1] [Chorus] [Bridge]"},
+  {icon:"💡", title:"Ідея", body:"Про що пісня? Про санки, про подарунок, про вечір із родиною. Одна ідея краще за п'ять.", example:"«Різдвяне світло в моєму вікні»"}
+];
+buildMindmap(songParts, "songLines", "songNodes", "songDetail");
+selectMindNode(songParts, 0, "songNodes", "songDetail", false);
+
+/* ---------- SOUND LAB (Web Audio) ---------- */
+(function(){
+  const eq = document.getElementById("sndEq");
+  for(let i=0;i<14;i++){ eq.appendChild(document.createElement("i")); }
+  const bars = [...eq.children];
+  const tempo = document.getElementById("sndTempo"), bpmEl = document.getElementById("sndBpm");
+  const modeSel = document.getElementById("sndMode"), instSel = document.getElementById("sndInst");
+  const msg = document.getElementById("sndMsg");
+  let ctx=null, timer=null, step=0;
+  const base = {maj:[0,2,4,7,4,2,4,0, 5,4,2,4,7,9,7,4], min:[0,2,3,7,3,2,3,0, 5,3,2,3,7,8,7,3]};
+  tempo.addEventListener("input", ()=>{ bpmEl.textContent = tempo.value; if(timer){ stop(); play(); } });
+  function note(semi){
+    const t = ctx.currentTime, f = 261.63*Math.pow(2, semi/12);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = instSel.value; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.5);
+  }
+  function tick(){
+    const seq = base[modeSel.value]; const s = seq[step % seq.length]; step++;
+    note(s);
+    bars.forEach((b,i)=>{ b.style.height = (10 + ((i*7 + step*13) % 60)) + "%"; });
+    bars[step % bars.length].style.height = (60 + s*3) + "%";
+  }
+  function play(){
+    try{ ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume(); }
+    catch(e){ msg.textContent = "Твій браузер не дозволяє відтворити звук."; return; }
+    stop(); step=0; tick();
+    timer = setInterval(tick, 60000/Number(tempo.value)/2);
+    const bpm = Number(tempo.value);
+    msg.textContent = (bpm<85? "Повільно — звучить спокійно й ніжно. ":bpm>125? "Швидко — звучить енергійно й весело. ":"Середній темп — звучить затишно. ") + (modeSel.value==="maj"? "Мажор: світлий настрій.":"Мінор: задумливий настрій.");
+  }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } bars.forEach(b=>b.style.height="8%"); }
+  document.getElementById("sndPlay").addEventListener("click", play);
+  document.getElementById("sndStop").addEventListener("click", stop);
+  modeSel.addEventListener("change", ()=>{ if(timer) play(); });
+})();
+
+/* ---------- SUNO STEPS ---------- */
+buildStepAccordion([
+  {icon:"1", title:"Підготуй текст і стиль заздалегідь", body:"До того як відкривати сервіс, у тебе вже є текст зі структурою й рядок стилю зі Студії хіта. Так ви не витрачаєте ліміти на спроби «навмання»."},
+  {icon:"2", title:"Дорослий відкриває свій акаунт", body:"Увійти й прийняти умови має дорослий. Підліткам 13–17 років потрібна згода батьків. Дітям до 13 років Suno користуватися не дозволено, тож ти спостерігаєш і керуєш ідеєю, а не вводиш дані сам(а)."},
+  {icon:"3", title:"Обери режим Custom", body:"Простий режим дає лише ідею пісні. Режим <b>Custom</b> має окремі поля: текст пісні, стиль, назву й перемикач «без співу»."},
+  {icon:"4", title:"Встав текст у поле Lyrics", body:"Вставляємо текст із тегами структури в квадратних дужках: [Verse 1], [Chorus] тощо. Рядки короткі, слова прості."},
+  {icon:"5", title:"Встав стиль у Style of Music", body:"Тут лише теги через кому: жанр, настрій, інструменти, голос, темп. Не пиши в цьому полі віршів — ШІ може їх заспівати."},
+  {icon:"6", title:"Створи кілька версій і послухай", body:"Сервіс зазвичай пропонує кілька варіантів. Послухайте всі й обговоріть: чи чути слова, чи підходить настрій, чи не «з'їдено» приспів."},
+  {icon:"7", title:"Покращ і підпиши", body:"Якщо не подобається, змінюємо <b>одну річ</b> (наприклад, темп чи інструмент) і пробуємо ще. Готову пісню підписуємо «створено ШІ»; безкоштовні плани зазвичай лише для особистого користування."}
+], "sunoSteps");
+
+/* ---------- SUNO MOCK EVALUATOR ---------- */
+(function(){
+  const ly = document.getElementById("mkLyrics"), st = document.getElementById("mkStyle"), ti = document.getElementById("mkTitle"), ins = document.getElementById("mkInst");
+  const meter = document.getElementById("mkMeter"), lab = document.getElementById("mkLab"), ul = document.getElementById("mkScore");
+  function upd(){
+    const L = ly.value, S = st.value.trim();
+    const tags = S ? S.split(",").map(x=>x.trim()).filter(Boolean) : [];
+    const checks = [
+      [ins.checked || /\[(Verse|Chorus)/i.test(L), "У тексті є теги [Verse] та [Chorus]"],
+      [ins.checked || L.trim().split(/\n/).filter(x=>x.trim()&&!x.trim().startsWith("[")).length >= 4, "Є хоча б 4 рядки тексту"],
+      [tags.length>=3 && tags.length<=6, "У стилі від 3 до 6 тегів"],
+      [S.length>0 && S.length<=120 && !/[.!?]/.test(S), "Стиль — короткі теги, а не речення"],
+      [ti.value.trim().length>=2, "Є назва пісні"],
+      [!/(taylor|beyonce|ed sheeran|billie|вакарчук|jerry heil|go_a|ariana)/i.test(L+" "+S), "Немає імен справжніх співаків"]
+    ];
+    ul.innerHTML = checks.map(c=>`<li class="${c[0]?"ok":""}">${c[1]}</li>`).join("");
+    const n = checks.filter(c=>c[0]).length;
+    meter.style.width = (n/checks.length*100)+"%";
+    lab.textContent = n===checks.length ? "🎉 Запит готовий до генерації!" : `Готовність: ${n} з ${checks.length}`;
+  }
+  [ly,st,ti,ins].forEach(e=>e.addEventListener("input", upd)); ins.addEventListener("change", upd); upd();
+})();
+
+/* ---------- ACE ---------- */
+buildWhaleGrid([
+  {icon:"⏱️", title:"До 4 хвилин", body:"За описом розробників, модель створює композицію до чотирьох хвилин."},
+  {icon:"🏷️", title:"Теги + текст", body:"Керуємо словами-тегами стилю й текстом пісні зі структурою."},
+  {icon:"🔁", title:"Правки готового", body:"Заявлено можливості перегенерувати фрагмент або змінити слова в треку (retake, repaint, edit lyrics)."},
+  {icon:"🔓", title:"Відкрита модель", body:"ACE-Step має відкритий код, тому його використовують і в інших програмах."},
+  {icon:"🌍", title:"Мови", body:"Є можливість співати різними мовами, але авторам моделі ще треба покращувати багатомовні тексти."},
+  {icon:"🎲", title:"Нестабільність", body:"Результат дуже залежить від випадковості, тому одна й та сама заявка дає різні версії."}
+], "aceFeat");
+(function(){
+  const data = [
+    {q:"Мені потрібна швидка пісня з голосом за готовим текстом", why:"Підходять обидва сервіси. Подаємо текст зі структурою й рядок стилю. Порівняйте результати та виберіть, який звучить краще.", tools:[["Suno","#FF7A2F"],["ACE Music AI","#1E88E5"]]},
+    {q:"Мені не сподобався лише один фрагмент", why:"Це якраз те, для чого в ACE заявлені правки (retake, repaint). Якщо інструмента немає, змінюємо один тег і створюємо нову версію.", tools:[["ACE Music AI","#1E88E5"]]},
+    {q:"Мені потрібна лише музика без співу", why:"В обох можна вимкнути вокал: у Suno є перемикач Instrumental, а в ACE — інструментальні режими й теги на кшталт «inst».", tools:[["Suno","#FF7A2F"],["ACE Music AI","#1E88E5"]]},
+    {q:"Мені 10 років, і я хочу сам(а) зареєструватися", why:"Suno не дозволяє користувачам до 13 років. Умови ACE Music AI треба перевірити дорослому. Допоможи собі: підготуй текст і теги, а генерує дорослий.", tools:[["Спитай дорослого","#8B5CF6"]]},
+    {q:"Я хочу продати пісню або викласти її як свою", why:"Безкоштовні плани зазвичай обмежені особистим використанням, а ШІ-пісню треба позначати. Перш ніж публікувати, прочитайте умови.", tools:[["Перевірити умови","#F2495C"]]}
+  ];
+  const list = document.getElementById("aceChooseList"), out = document.getElementById("aceChooseOut");
+  data.forEach(d=>{
+    const b = document.createElement("button"); b.className="choose-btn"; b.textContent=d.q;
+    b.addEventListener("click", ()=>{
+      [...list.children].forEach(c=>c.classList.remove("on")); b.classList.add("on");
+      out.innerHTML = `<h4>Рекомендація</h4><div>${d.tools.map(t=>`<span class="tool-tag" style="background:${t[1]};">${t[0]}</span>`).join("")}</div><p style="color:var(--ink-soft); font-size:14.5px;">${d.why}</p>`;
+    });
+    list.appendChild(b);
+  });
+})();
+
+/* ---------- TAG MIXER ---------- */
+(function(){
+  const cats = [
+    {name:"🎭 Жанр", tags:["christmas pop","folk carol","acoustic","jazz","lo-fi","synth pop","orchestral"]},
+    {name:"😊 Настрій", tags:["warm","cozy","festive","magical","joyful","nostalgic","energetic"]},
+    {name:"⏱️ Темп", single:true, tags:["slow","mid-tempo","upbeat","100 bpm","120 bpm"]},
+    {name:"🎹 Інструменти", tags:["sleigh bells","piano","acoustic guitar","glockenspiel","strings","soft drums"]},
+    {name:"🎤 Голос", single:true, tags:["female vocals","male vocals","kids choir","choir","no vocals"]}
+  ];
+  const slow = ["slow"], fast = ["upbeat","energetic","120 bpm"], calm = ["cozy","nostalgic"], hype = ["energetic","upbeat"];
+  const picked = new Set();
+  const box = document.getElementById("tagCats"), warn = document.getElementById("tagWarn"), meter = document.getElementById("tagMeter"), lab = document.getElementById("tagLab"), out = document.getElementById("tagOut"), msg = document.getElementById("tagMsg");
+  cats.forEach(c=>{
+    const h = document.createElement("div"); h.className="cat-title"; h.textContent=c.name; box.appendChild(h);
+    const row = document.createElement("div"); row.className="chips";
+    c.tags.forEach(t=>{
+      const b = document.createElement("button"); b.className="chip-t"; b.textContent=t; b.dataset.tag=t;
+      b.addEventListener("click", ()=>{
+        if(picked.has(t)){ picked.delete(t); }
+        else{
+          if(c.single) c.tags.forEach(x=>picked.delete(x));
+          if(picked.size>=6){ warn.textContent="Максимум 6 тегів: більше — і ШІ збивається. Прибери якийсь, щоб додати новий."; warn.classList.add("show"); return; }
+          picked.add(t);
+        }
+        render();
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+  function has(arr){ return arr.some(x=>picked.has(x)); }
+  function render(){
+    box.querySelectorAll(".chip-t").forEach(b=>b.classList.toggle("on", picked.has(b.dataset.tag)));
+    const w = [];
+    if(has(slow) && (has(["upbeat","energetic","120 bpm"]))) w.push("«slow» суперечить швидким тегам (upbeat, energetic, 120 bpm).");
+    if(picked.has("no vocals") && false) w.push("");
+    if(picked.has("cozy") && picked.has("energetic")) w.push("«cozy» (затишний) і «energetic» (енергійний) — різні настрої.");
+    if(picked.has("lo-fi") && picked.has("orchestral")) w.push("«lo-fi» і «orchestral» дуже різні за звучанням.");
+    if(picked.has("100 bpm") && picked.has("120 bpm")) w.push("Два різні BPM.");
+    if(w.length){ warn.innerHTML = "⚠️ " + w.join("<br>⚠️ "); warn.classList.add("show"); } else warn.classList.remove("show");
+    const n = picked.size;
+    meter.style.width = Math.min(n/6,1)*100 + "%";
+    meter.style.background = (n>=3 && !w.length) ? "var(--good)" : (w.length ? "var(--warn)" : "var(--accent)");
+    lab.textContent = n<3 ? `Обрано ${n}. Додай ще ${3-n}: потрібно щонайменше 3 теги.` : (w.length ? "Є суперечності — виправ їх." : `Чудовий набір: ${n} з 6 тегів.`);
+    out.textContent = n ? [...picked].join(", ") : "Тут з'явиться рядок стилю для поля Style of Music.";
+  }
+  document.getElementById("tagCopy").addEventListener("click", ()=>{ if(picked.size) copyText([...picked].join(", "), msg); });
+  document.getElementById("tagClear").addEventListener("click", ()=>{ picked.clear(); warn.classList.remove("show"); render(); });
+  render();
+
+  /* structure skeleton */
+  const parts = ["[Intro]","[Verse 1]","[Pre-Chorus]","[Chorus]","[Verse 2]","[Bridge]","[Final Chorus]","[Outro]"];
+  const seq = []; const sOut = document.getElementById("structOut"), sMsg = document.getElementById("structMsg"), sRow = document.getElementById("structChips");
+  parts.forEach(p=>{ const b=document.createElement("button"); b.className="chip-t"; b.textContent=p; b.addEventListener("click", ()=>{ seq.push(p); sr(); }); sRow.appendChild(b); });
+  function sr(){ sOut.textContent = seq.length ? seq.join("\n") : "Натискай секції — вони з'являться тут по черзі."; }
+  document.getElementById("structCopy").addEventListener("click", ()=>{ if(seq.length) copyText(seq.join("\n"), sMsg); });
+  document.getElementById("structClassic").addEventListener("click", ()=>{ seq.length=0; seq.push("[Intro]","[Verse 1]","[Chorus]","[Verse 2]","[Chorus]","[Bridge]","[Final Chorus]","[Outro]"); sr(); });
+  document.getElementById("structClear").addEventListener("click", ()=>{ seq.length=0; sr(); });
+  sr();
+})();
+
+/* ---------- HIT STEPS ---------- */
+buildStepAccordion([
+  {icon:"1", title:"Придумай ідею", body:"Одне речення: про що твоя пісня? Наприклад: «Сніг падає, а я чекаю, коли засвітиться ялинка». Бажано щось своє: ти, твій двір, твоя родина (без справжніх імен)."},
+  {icon:"2", title:"Придумай хук і приспів", body:"<b>Хук</b> — коротка фраза, яку легко повторити («Різдво світла», «ялинка сяє»). Склади з неї приспів на 2–4 рядки."},
+  {icon:"3", title:"Напиши куплет", body:"Чотири короткі рядки про те, що відбувається: де ти, що бачиш, що відчуваєш. Допомога з римами від ШІ допустима, але слова мають бути твоїми."},
+  {icon:"4", title:"Підбери теги стилю", body:"Скористайся Змішувачем: жанр, настрій, темп, інструменти, голос. 3–6 тегів і без суперечностей."},
+  {icon:"5", title:"Збери «Паспорт хіта»", body:"У Студії хіта заповни поля й скопіюй текст, стиль і назву. Це готовий пакет для генерації."},
+  {icon:"6", title:"Генерація разом із дорослим", body:"Дорослий вставляє пакет у Suno чи ACE Music AI (за умовами сервісу). Ви разом слухаєте версії й обираєте найкращу. Якщо сервіс недоступний, виконайте пісню самі: заспівайте, прочитайте, як реп, чи під музику мінусовки."},
+  {icon:"7", title:"Покращ і підпиши", body:"Змінюй по одній речі. Придумай обкладинку (малюнок чи ШІ-зображення) і підпис «створено за допомогою ШІ»."}
+], "hitSteps");
+
+/* ---------- HIT STUDIO ---------- */
+(function(){
+  const g = document.getElementById("hitGrid");
+  const text = (id,label,ph)=>`<div class="builder-field"><label for="${id}">${label}</label><input class="txt-in" id="${id}" type="text" placeholder="${ph}"></div>`;
+  const area = (id,label,ph)=>`<div class="builder-field" style="grid-column:1/-1;"><label for="${id}">${label}</label><textarea class="txt-in" id="${id}" placeholder="${ph}"></textarea></div>`;
+  g.innerHTML =
+    text("hTitle","Назва хіта","Світло в моєму вікні") +
+    selHtml("hTheme","Про що пісня",["ялинка й вогники","санки й сніг","подарунки","родинна вечеря","колядники й зірка","різдвяне диво"],false) +
+    selHtml("hMood","Настрій",["затишний","радісний","чарівний","ностальгійний","веселий"],false) +
+    selHtml("hGenre","Жанр",["christmas pop","folk carol","acoustic","jazz","lo-fi","synth pop"],false) +
+    selHtml("hInst","Інструмент",["sleigh bells","piano","acoustic guitar","glockenspiel","strings"],false) +
+    selHtml("hVocal","Голос",["female vocals","male vocals","kids choir","choir"],false) +
+    selHtml("hTempo","Темп",["slow","mid-tempo","upbeat"],false) +
+    selHtml("hLang","Мова тексту",["українська","English"],false) +
+    text("hHook","Слово-хук (яскрава фраза)","світло, зірка, ялинка сяє") +
+    area("hVerse","Куплет (4 короткі рядки)","Сніжинки танцюють над містом,&#10;У кожному вікні вогні...") +
+    area("hVerse2","Куплет 2 (за бажанням, нова деталь історії)","Ми гуляємо з друзями,&#10;Ліхтарі горять над нами...") +
+    area("hChorus","Приспів (2–4 рядки)","Різдво, Різдво, світло в вікні!&#10;Різдво, Різдво, приходь до мене!") +
+    area("hBridge","Місток (за бажанням, 2 рядки)","Тихо-тихо падає сніг...");
+  const $ = id=>document.getElementById(id);
+  const lyricsEl=$("hitLyrics"), styleEl=$("hitStyle"), meter=$("hitMeter"), lab=$("hitLab"), msg=$("hitMsg");
+  let lyrics="", style="", help="";
+  function upd(){
+    const title=$("hTitle").value.trim(), hook=$("hHook").value.trim(), verse=$("hVerse").value.trim(), verse2=$("hVerse2").value.trim(), chorus=$("hChorus").value.trim(), bridge=$("hBridge").value.trim();
+    const bpm = {"slow":"80 bpm","mid-tempo":"100 bpm","upbeat":"120 bpm"}[$("hTempo").value];
+    const moodEn = {"затишний":"cozy","радісний":"joyful","чарівний":"magical","ностальгійний":"nostalgic","веселий":"festive"}[$("hMood").value];
+    style = [$("hGenre").value, moodEn, $("hTempo").value, bpm, $("hInst").value, $("hVocal").value].join(", ");
+    const parts = [];
+    parts.push("[Intro]");
+    if(verse) parts.push("[Verse 1]\n"+verse);
+    if(chorus) parts.push("[Chorus]\n"+chorus);
+    if(verse2) parts.push("[Verse 2]\n"+verse2);
+    if(chorus) parts.push("[Chorus]\n"+chorus);
+    if(bridge) parts.push("[Bridge]\n"+bridge);
+    if(chorus) parts.push("[Final Chorus]\n"+chorus);
+    parts.push("[Outro]");
+    lyrics = (verse||chorus) ? parts.join("\n\n") : "";
+    lyricsEl.textContent = lyrics ? (title? "🎵 «"+title+"»\n\n":"") + lyrics : "Тут з'явиться текст пісні зі структурою.";
+    styleEl.textContent = "Style of Music: " + style + (title? "\nTitle: "+title : "") + "\nМова: "+$("hLang").value;
+    help = `Я пишу різдвяну пісню для дітей (тема: ${$("hTheme").value}, настрій: ${$("hMood").value}). Мій приспів:\n${chorus||"(ще немає)"}\nДопоможи мені тільки підібрати 5 рим до слова «${hook||"…"}» та підказати, чи добре звучить ритм. Не пиши пісню за мене, лише підказки. Не використовуй чужих рядків і справжніх імен.`;
+    const filled = [title, hook, verse, chorus].filter(Boolean).length + (bridge?1:0);
+    meter.style.width = (filled/5*100)+"%";
+    lab.textContent = filled>=4 ? "🎄 Пакет хіта готовий: скопіюй і передай дорослому для генерації!" : `Заповнено ${filled} з 5 основних полів.`;
+  }
+  g.querySelectorAll("input,textarea,select").forEach(e=>{ e.addEventListener("input", upd); e.addEventListener("change", upd); });
+  $("hitCopyLyrics").addEventListener("click", ()=>{ if(lyrics) copyText(lyrics, msg); });
+  $("hitCopyStyle").addEventListener("click", ()=>copyText(style, msg));
+  $("hitCopyHelp").addEventListener("click", ()=>copyText(help, msg));
+  upd();
+})();
+
+/* ---------- HIT CHECKLIST ---------- */
+buildChecklist([
+  "У мене є <b>ідея</b> пісні одним реченням",
+  "Я написав(ла) <b>приспів</b> зі словом-хуком",
+  "Я написав(ла) <b>куплет</b> із 4 коротких рядків",
+  "Я підібрав(ла) <b>3–6 тегів стилю</b> без суперечностей",
+  "У тексті є теги <b>структури</b> [Verse], [Chorus]",
+  "Я придумав(ла) <b>назву</b> й ідею обкладинки",
+  "У тексті немає особистих даних, чужих слів і імен співаків",
+  "Я підготував(ла) підпис «створено за допомогою ШІ»"
+], "hitList", "hitBar", "hitStatus", (n,t)=>{
+  const lvl = n===t ? "🌟 Зірка різдвяного хіта" : n>=6 ? "🎛️ Продюсер" : n>=3 ? "🎼 Композитор" : "🎵 Новачок";
+  return `Рівень: ${lvl} · виконано ${n} з ${t}`;
+});
+
+/* ---------- TROUBLESHOOTING ---------- */
+buildStepAccordion([
+  {icon:"🗣️", title:"ШІ співає не так, як я написав(ла)", body:"Спрости слова, скороти рядки, прибери рідкісні слова. Для українського тексту спробуй писати слова простіше або перевір вимову й виправ. Багатомовні тексти ще бувають слабким місцем."},
+  {icon:"🙈", title:"ШІ заспівав слова зі стилю", body:"Це «витік» тексту. У полі стилю залиш тільки короткі теги без речень і лапок."},
+  {icon:"🥁", title:"Звучить зовсім не так, як хотілося", body:"Перевір суперечності в тегах. Зменш кількість тегів до 4–5 і змінюй по одному."},
+  {icon:"⏳", title:"Закінчилися ліміти чи сервіс не працює", body:"Не біда: твій пакет (текст, стиль, назва, обкладинка) уже готовий. Заспівай пісню сам(а), зроби реп чи прочитай вірш під мінусовку. Дорослий спробує згодом."},
+  {icon:"🔇", title:"Сервіс не приймає текст чи показує попередження", body:"Не обходь фільтри. Прибери підозрілі слова, спрости текст або змінь тему."}
+], "helpGrid");
+
+/* ---------- QUIZ ---------- */
+const quizData = [
+  {q:"Що таке тег у музичному ШІ?", opts:["Коротке слово чи фраза, що описує стиль або частину пісні","Пароль до акаунта","Назва мікрофона","Тип навушників"], correct:0, explain:"Теги — підказки для ШІ: жанр, настрій, інструменти або структура."},
+  {q:"Де пишуть теги структури, як-от [Chorus]?", opts:["У тексті пісні в квадратних дужках","У назві файлу","У паролі","Лише в коментарях"], correct:0, explain:"Теги структури ставлять у полі тексту (Lyrics) перед відповідною частиною."},
+  {q:"Скільки тегів стилю найкраще обрати?", opts:["Приблизно від 3 до 6","Понад двадцять","Жодного","Рівно один"], correct:0, explain:"Забагато тегів збиває ШІ, а замало дає загальний результат."},
+  {q:"Що з цього суперечить одне одному?", opts:["slow і upbeat","warm і cozy","piano і strings","joyful і festive"], correct:0, explain:"«Повільний» і «жвавий» — різний темп, тому така пара суперечить."},
+  {q:"Хто на цьому уроці виконує генерацію в Suno?", opts:["Дорослий із власним акаунтом","Будь-який учень сам","Незнайома людина","Ніхто нікому не потрібен"], correct:0, explain:"За умовами Suno до 13 років користуватися сервісом не можна, тож пісню створює дорослий."},
+  {q:"Чого не можна писати в запиті до музичного ШІ?", opts:["Імена справжніх співаків і чужі тексти","Слова «радісна пісня»","Назву жанру","Назву інструмента"], correct:0, explain:"Не просимо голос «як у зірки» і не копіюємо чужі пісні."},
+  {q:"Що таке приспів?", opts:["Повторювана головна частина пісні","Кінець пісні","Назва альбому","Мікрофон"], correct:0, explain:"Приспів повторюється й містить головну думку та хук."},
+  {q:"Що ми пишемо під готовою ШІ-піснею?", opts:["«Створено за допомогою ШІ»","Нічого не пишемо","Ім'я відомого співака","Чужий логотип"], correct:0, explain:"Чесний підпис показує, що в створенні брав участь штучний інтелект."}
+];
+let qi=0, qScore=0;
+const quizBody = document.getElementById("quizBody"), quizProgress = document.getElementById("quizProgress");
+quizData.forEach(()=>quizProgress.appendChild(document.createElement("span")));
+function renderQuiz(){
+  [...quizProgress.children].forEach((s,i)=>s.classList.toggle("done", i<qi));
+  if(qi>=quizData.length){
+    quizBody.innerHTML = `<div class="quiz-result"><div class="score">${qScore}/${quizData.length}</div><p style="color:var(--ink-soft);">${qScore===quizData.length? "Відмінно! Ти справжній(я) композитор(ка).": qScore>=6? "Дуже добре! Ще трохи — і буде ідеально.":"Непогано! Перечитай теми й спробуй ще раз."}</p><button class="next-btn ready" id="restartBtn">↺ Пройти ще раз</button></div>`;
+    document.getElementById("restartBtn").addEventListener("click", ()=>{ qi=0; qScore=0; renderQuiz(); });
+    return;
+  }
+  const item = quizData[qi];
+  quizBody.innerHTML = `<div class="quiz-q">${qi+1}. ${item.q}</div><div class="quiz-opts" id="quizOpts"></div><div class="qz-explain" id="qzExplain">${item.explain}</div><div class="qz-nav"><button class="next-btn" id="nextBtn">${qi===quizData.length-1? "Результат →":"Далі →"}</button></div>`;
+  const opts = document.getElementById("quizOpts");
+  const order = item.opts.map((o,i)=>i).sort((a,b)=>((a*7+qi*3)%5)-((b*7+qi*3)%5));
+  order.forEach(i=>{
+    const b = document.createElement("button"); b.className="qz-btn"; b.textContent=item.opts[i]; b.dataset.i=i;
+    b.addEventListener("click", ()=>{
+      [...opts.children].forEach(c=>c.style.pointerEvents="none");
+      if(i===item.correct){ b.classList.add("correct"); qScore++; }
+      else{ b.classList.add("wrong"); opts.querySelector(`[data-i="${item.correct}"]`).classList.add("correct"); }
+      document.getElementById("qzExplain").classList.add("show");
+      document.getElementById("nextBtn").classList.add("ready");
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById("nextBtn").addEventListener("click", ()=>{ qi++; renderQuiz(); });
+}
+renderQuiz();
+
+/* ---------- CHEAT + GLOSSARY ---------- */
+const cheat = [["🎭","1. Жанр"],["😊","2. Настрій"],["⏱️","3. Темп / BPM"],["🎹","4. Інструменти"],["🎤","5. Голос"],["🧱","6. Теги структури"],["🔤","7. Прості слова"],["🏷️","8. Підпис «створено ШІ»"]];
+const cheatGrid = document.getElementById("cheatGrid");
+cheat.forEach((r,i)=>{ const d=document.createElement("div"); d.className="cheat-item"; d.style.background=rainbow[i%rainbow.length]; d.innerHTML=`<div style="font-size:20px;margin-bottom:4px;">${r[0]}</div>${r[1]}`; cheatGrid.appendChild(d); });
+const glossTerms = [
+  ["🎼","Генерація музики","створення нової музики штучним інтелектом за описом чи текстом."],
+  ["🏷️","Тег","коротке слово чи фраза-підказка для ШІ."],
+  ["🧱","Структура","послідовність частин пісні: куплет, приспів тощо."],
+  ["🔁","Приспів","повторювана головна частина пісні."],
+  ["📖","Куплет","частина пісні, що розповідає історію."],
+  ["🌉","Місток","контрастна частина перед останнім приспівом."],
+  ["🪝","Хук","яскрава фраза, яку легко запам'ятати."],
+  ["⏱️","BPM","кількість ударів на хвилину: показує темп."],
+  ["🎹","Аранжування","добір інструментів і партій у пісні."],
+  ["🎙️","Вокал","спів: голос, який виконує пісню."],
+  ["🙈","Витік тексту","коли ШІ співає слова зі стилю замість тексту."],
+  ["🏷️","Позначка «створено ШІ»","чесний підпис про участь штучного інтелекту."],
+];
+const glossGrid = document.getElementById("glossGrid");
+glossTerms.forEach((t,i)=>{ const c=document.createElement("div"); c.className="gloss-card"; c.innerHTML=`<div class="whale-ico" style="background:${rainbow[i%rainbow.length]};margin-bottom:10px;">${t[0]}</div><h4>${t[1]}</h4><p>${t[2]}</p>`; glossGrid.appendChild(c); });
+
+</script>
+</body>
+</html>
